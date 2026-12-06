@@ -350,6 +350,7 @@ function leave() {
   showJoin();
 }
 document.querySelectorAll(".leave").forEach((b) => { b.onclick = leave; });
+$("leavePlay").onclick = () => { if (window.confirm("לצאת מהמשחק? אפשר להיכנס שוב עם הקוד ושם הזוג")) leave(); };
 $("joinbtn").onclick = () => { FX.click(); join(); };
 $("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
 $("send").onclick = () => { FX.click(); submit(); };
