@@ -1,6 +1,8 @@
 const CFG = window.ESCAPE_CONFIG;
 const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
+const FX = window.FX;
+const CIRC = 201.06;
 
 const ERR = {
   bad_code: "קוד הערב לא נכון",
@@ -22,99 +24,168 @@ let gameId = null;
 try { gameId = localStorage.getItem("escape_game"); } catch (e) {}
 let state = null;
 let endAt = 0;
+let totalSec = 300;
 let lastStep = -1;
+let lastLit = -1;
 let waitUntil = 0;
 let polling = false;
 let sending = false;
+let shownScore = 0;
+let storyState = 0;
+let doneShown = false;
 
 function show(id) {
   for (const x of ["join", "wait", "play", "done"]) $(x).hidden = x !== id;
 }
 function fmt(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
 }
 function msg(text, cls) {
   const m = $("msg");
   m.textContent = text;
   m.className = "msg " + (cls || "");
 }
+function scaled(lit, total) {
+  return Math.round((lit / Math.max(1, total)) * 9);
+}
 
-function renderCandles(s) {
-  const lit = s.status === "playing" ? (s.solved ? s.step : s.step - 1) : s.total_steps;
-  const box = $("candles");
-  box.textContent = "";
-  for (let i = 0; i < s.total_steps; i++) {
-    const c = document.createElement("div");
-    c.className = "candle" + (i < lit ? " lit" : "");
-    box.appendChild(c);
-  }
+function setScore(n) {
+  const el = $("score");
+  const from = shownScore;
+  shownScore = n;
+  if (from === n) { el.textContent = n; return; }
+  const t0 = performance.now();
+  (function step(t) {
+    const q = Math.min(1, (t - t0) / 600);
+    el.textContent = Math.round(from + (n - from) * q);
+    if (q < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function typeStory(txt) {
+  const el = $("story");
+  if (!txt) { el.textContent = ""; return; }
+  if (storyState === 2) { el.textContent = txt; return; }
+  if (storyState === 1) return;
+  storyState = 1;
+  let k = 0;
+  (function step() {
+    k++;
+    el.textContent = txt.slice(0, k);
+    if (k < txt.length) setTimeout(step, 22); else storyState = 2;
+  })();
 }
 
 function renderClues(list, target) {
   target.textContent = "";
   for (const c of list) {
+    if (!c.clue) continue;
     const d = document.createElement("div");
-    d.className = "clue";
+    d.className = "tile";
     d.textContent = c.clue;
     target.appendChild(d);
   }
 }
 
-function renderBoard(s) {
+function showGate(prevStep, s) {
+  const c = (s.clues || []).find((x) => x.step === prevStep);
+  const g = $("gate");
+  $("gateL").textContent = c && c.clue ? c.clue : "✓";
+  $("gateT").textContent = c && c.clue ? "האות שנאספה, שמרו אותה למנעול האחרון" : "";
+  g.hidden = false;
+  g.style.animation = "none";
+  void g.offsetWidth;
+  g.style.animation = "";
+  FX.burst(90);
+  setTimeout(() => { g.hidden = true; }, 2500);
+}
+
+function resetStep() {
+  $("answer").value = "";
+  msg("", "");
+  $("lock").classList.remove("open");
+  waitUntil = 0;
+  tickWait();
+}
+
+function renderDone(s) {
+  $("doneMen").innerHTML = FX.menorah(9, {});
+  renderClues(s.clues || [], $("doneClues"));
+  const rows = s.board || [];
+  FX.podium($("podium"), rows.slice(0, 3));
   const body = $("board");
   body.textContent = "";
-  (s.board || []).forEach((row, i) => {
+  rows.forEach((row, i) => {
     const tr = document.createElement("tr");
     if (row.team === s.team) tr.className = "me";
-    for (const v of [i + 1, row.team, row.score]) {
+    [[i + 1, "r"], [row.team, ""], [row.score, "n"]].forEach(([v, c]) => {
       const td = document.createElement("td");
       td.textContent = v;
+      if (c) td.className = c;
       tr.appendChild(td);
-    }
+    });
     body.appendChild(tr);
   });
-  renderClues(s.clues || [], $("cluesdone"));
+  if (!doneShown) {
+    doneShown = true;
+    FX.burst(220);
+    setTimeout(() => FX.burst(160), 900);
+  }
 }
 
 function render(s) {
   state = s;
   $("team").textContent = s.team;
   $("waitteam").textContent = s.team;
-  $("score").textContent = s.score;
+  setScore(s.score);
 
   if (s.status === "waiting") {
-    $("story").textContent = s.story || "";
+    $("waitMen").innerHTML = FX.menorah(1, {});
+    typeStory(s.story || "");
     show("wait");
     return;
   }
   if (s.status === "finished") {
-    renderBoard(s);
+    renderDone(s);
     show("done");
     return;
   }
 
   show("play");
+  totalSec = s.seconds_total || 300;
   endAt = Date.now() + s.seconds_left * 1000;
   if (lastStep !== s.step) {
+    const prev = lastStep;
     lastStep = s.step;
-    $("answer").value = "";
-    msg("", "");
-    waitUntil = 0;
-    tickWait();
+    resetStep();
+    if (prev > 0 && s.step > prev) showGate(prev, s);
   }
-  renderCandles(s);
+
+  const lit = s.solved ? s.step : s.step - 1;
+  if (lit !== lastLit) {
+    const sc = scaled(lit, s.total_steps);
+    const inc = lastLit >= 0 && lit > lastLit;
+    lastLit = lit;
+    $("menwrap").innerHTML = FX.menorah(sc, { fresh: inc ? FX.order[sc - 1] : -1 });
+  }
+
   $("lockno").textContent = "מנעול " + s.step + " מתוך " + s.total_steps;
   $("question").textContent = s.question || "";
   $("solvedbox").hidden = !s.solved;
   $("answerrow").hidden = s.solved;
+  if (s.solved) $("lock").classList.add("open");
 
-  $("hint1text").textContent = s.hint1 || "";
-  $("hint1text").hidden = !s.hint1;
-  $("hint2text").textContent = s.hint2 || "";
-  $("hint2text").hidden = !s.hint2;
-
+  $("hint1text").innerHTML = "";
+  $("hint2text").innerHTML = "";
+  for (const [n, txt] of [[1, s.hint1], [2, s.hint2]]) {
+    const el = $("hint" + n + "text");
+    el.hidden = !txt;
+    if (txt) {
+      const b = document.createElement("b");
+      b.textContent = "רמז " + n + ": ";
+      el.append(b, document.createTextNode(txt));
+    }
+  }
   const b1 = $("hint1btn");
   const b2 = $("hint2btn");
   b1.hidden = s.solved || !!s.hint1;
@@ -122,7 +193,7 @@ function render(s) {
   b1.textContent = s.hint1_free ? "רמז ראשון (חינם, בדקה האחרונה)" : "רמז ראשון (פחות 20)";
   b2.textContent = "רמז שני (פחות 30)";
 
-  const cl = s.clues || [];
+  const cl = (s.clues || []).filter((c) => c.clue);
   $("clueswrap").hidden = cl.length === 0;
   renderClues(cl, $("clues"));
 }
@@ -136,7 +207,7 @@ async function poll() {
     if ((error.message || "").includes("bad_game")) {
       try { localStorage.removeItem("escape_game"); } catch (e) {}
       gameId = null;
-      show("join");
+      showJoin();
     } else {
       $("conn").hidden = false;
     }
@@ -163,6 +234,14 @@ function startWait(sec) {
   tickWait();
 }
 
+function popPoints(n) {
+  const p = document.createElement("div");
+  p.className = "pts";
+  p.textContent = "+" + n;
+  $("card").appendChild(p);
+  setTimeout(() => p.remove(), 1500);
+}
+
 async function submit() {
   if (sending || waitUntil > Date.now()) return;
   const val = $("answer").value.trim();
@@ -175,6 +254,9 @@ async function submit() {
     case "correct":
       msg("נכון! קיבלתם " + data.points + " נקודות", "good");
       $("answer").value = "";
+      $("lock").classList.add("open");
+      popPoints(data.points);
+      FX.burst(120);
       break;
     case "wrong": {
       msg("לא נכון. יורדות 10 נקודות מהחידה. ממתינים 5 שניות", "bad");
@@ -217,7 +299,13 @@ async function join() {
   gameId = data;
   try { localStorage.setItem("escape_game", gameId); } catch (e) {}
   lastStep = -1;
+  lastLit = -1;
   await poll();
+}
+
+function showJoin() {
+  $("joinMen").innerHTML = FX.menorah(1, {});
+  show("join");
 }
 
 $("joinbtn").onclick = join;
@@ -231,9 +319,11 @@ setInterval(() => {
   if (state && state.status === "playing") {
     const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
     $("timer").textContent = fmt(left);
-    $("timer").classList.toggle("low", left <= 60);
+    $("arc").style.strokeDashoffset = (CIRC * (1 - left / Math.max(1, totalSec))).toFixed(1);
+    $("ringwrap").classList.toggle("low", left <= 60);
   }
 }, 250);
 setInterval(poll, 3000);
 
-if (gameId) poll(); else show("join");
+FX.embers();
+if (gameId) poll(); else showJoin();

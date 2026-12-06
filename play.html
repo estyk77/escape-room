@@ -2,52 +2,74 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1f">
 <title>חדר הנרות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
+<canvas id="fx"></canvas>
+<div class="app">
 
   <div id="conn" class="card" hidden>אין חיבור לשרת. מנסים שוב...</div>
 
-  <section id="join" hidden>
-    <h1>חדר הנרות</h1>
-    <p>הכניסו את קוד הערב ואת שם הזוג.</p>
+  <section id="join" class="screen" hidden>
+    <div class="hero">
+      <div id="joinMen" class="menwrap"></div>
+      <div class="eyebrow">חנוכה · חדר בריחה</div>
+      <h1 class="title">חדר הנרות</h1>
+      <p class="sub">תעלומת פך השמן</p>
+    </div>
     <div class="card">
-      <input id="code" inputmode="numeric" maxlength="4" placeholder="קוד הערב">
-      <input id="teamname" maxlength="30" placeholder="שם הזוג">
-      <button id="joinbtn" class="gold" style="width:100%;margin-top:8px">הצטרפות</button>
+      <label for="code">קוד הערב</label>
+      <input id="code" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off">
+      <label for="teamname">שם הזוג</label>
+      <input id="teamname" maxlength="30" placeholder="למשל: הלביבות הזהובות" autocomplete="off">
+      <button id="joinbtn" class="btn pulse">כניסה לחדר</button>
       <p id="joinmsg" class="msg bad"></p>
     </div>
   </section>
 
-  <section id="wait" hidden>
-    <h1>ממתינים להתחלה</h1>
-    <div class="card">
-      <p id="story"></p>
-      <p class="muted">הזוג: <span id="waitteam"></span></p>
+  <section id="wait" class="screen" hidden>
+    <div class="hero">
+      <div id="waitMen" class="menwrap"></div>
+      <h2 class="title sm">ממתינים להתחלה</h2>
     </div>
+    <div class="card"><p id="story"></p></div>
+    <p class="muted center">הזוג: <b id="waitteam"></b><br>החידה הראשונה נפתחת כשהמנחה תלחץ "התחל"</p>
   </section>
 
-  <section id="play" hidden>
-    <div class="top">
+  <section id="play" class="screen" hidden>
+    <div class="hud">
       <div>
-        <div id="team"></div>
-        <div class="muted">ניקוד: <span id="score">0</span></div>
+        <div id="team" class="team"></div>
+        <div class="score">ניקוד<b id="score">0</b></div>
       </div>
-      <div id="timer" class="timer">00:00</div>
+      <div id="ringwrap" class="ring">
+        <svg viewBox="0 0 76 76"><circle class="trk" cx="38" cy="38" r="32"/><circle id="arc" class="arc" cx="38" cy="38" r="32" transform="rotate(-90 38 38)"/></svg>
+        <span id="timer">00:00</span>
+      </div>
     </div>
 
-    <div id="candles" class="candles"></div>
+    <div id="menwrap" class="menwrap"></div>
 
     <div id="card" class="parch">
-      <p id="lockno" class="lockno"></p>
+      <div class="lockhead">
+        <svg id="lock" class="lock" viewBox="0 0 32 32">
+          <path class="shackle" d="M9 14V10a7 7 0 0 1 14 0v4" fill="none" stroke="#7a4a10" stroke-width="3" stroke-linecap="round"/>
+          <rect class="body" x="5" y="14" width="22" height="14" rx="3" fill="#b8741c"/>
+          <circle cx="16" cy="21" r="2.4" fill="#fff1cc"/>
+        </svg>
+        <span id="lockno"></span>
+      </div>
       <p id="question" class="question"></p>
-      <div id="solvedbox" class="solved" hidden>פתרתם! ממתינים לשאר הזוגות או לסוף הזמן.</div>
-      <div id="answerrow" hidden>
-        <input id="answer" placeholder="התשובה">
-        <button id="send" class="gold" style="width:100%">פתיחת המנעול</button>
+      <div id="solvedbox" class="solved" hidden>פתרתם! ממתינים לשאר הזוגות או לסוף הזמן</div>
+      <div id="answerrow">
+        <input id="answer" placeholder="התשובה שלכם" autocomplete="off">
+        <button id="send" class="btn">פתיחת המנעול</button>
       </div>
       <p id="msg" class="msg"></p>
     </div>
@@ -55,25 +77,29 @@
     <div id="hints">
       <div id="hint1text" class="hintbox" hidden></div>
       <div id="hint2text" class="hintbox" hidden></div>
-      <div class="row">
-        <button id="hint1btn"></button>
-        <button id="hint2btn"></button>
+      <div class="hintrow">
+        <button id="hint1btn" class="btn ghost"></button>
+        <button id="hint2btn" class="btn ghost"></button>
       </div>
     </div>
 
     <div id="clueswrap" class="card" hidden>
-      <div class="muted">האותיות שנאספו</div>
-      <div id="clues" class="clues"></div>
+      <div class="eyebrow center">האותיות שאספתם</div>
+      <div id="clues" class="tiles"></div>
     </div>
   </section>
 
-  <section id="done" hidden>
-    <h1>הערב הסתיים</h1>
-    <p>הפך נמצא, והנרות דולקים.</p>
-    <div id="cluesdone" class="clues" style="margin:12px 0"></div>
+  <section id="done" class="screen" hidden>
+    <div class="hero">
+      <div id="doneMen" class="menwrap big"></div>
+      <h1 class="title">הפך נמצא!</h1>
+      <p class="sub">הנרות דולקים והחותם שלם</p>
+      <div id="doneClues" class="tiles"></div>
+    </div>
+    <div id="podium" class="podium"></div>
     <div class="card">
-      <table>
-        <thead><tr><th>#</th><th>זוג</th><th>ניקוד</th></tr></thead>
+      <table class="board">
+        <thead><tr><th>#</th><th>זוג</th><th class="n">ניקוד</th></tr></thead>
         <tbody id="board"></tbody>
       </table>
     </div>
@@ -81,8 +107,17 @@
 
 </div>
 
+<div id="gate" class="gate" hidden>
+  <div>
+    <div class="k">המנעול נפתח</div>
+    <div id="gateL" class="tile big"></div>
+    <p id="gateT"></p>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="fx.js"></script>
 <script src="play.js"></script>
 </body>
 </html>

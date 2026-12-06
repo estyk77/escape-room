@@ -7,6 +7,11 @@ try { cred = JSON.parse(localStorage.getItem("escape_host") || "null"); } catch 
 let st = null;
 let endAt = 0;
 let polling = false;
+let totalSec = 300;
+let lastStep = -1;
+let lastStatus = "";
+let lastMenKey = "";
+let lastSolved = 0;
 
 function show(id) {
   $("setup").hidden = id !== "setup";
@@ -70,6 +75,7 @@ function render(s) {
   st = s;
   show("panel");
   endAt = Date.now() + s.seconds_left * 1000;
+  totalSec = s.seconds_total || 300;
   $("code").textContent = s.code;
   $("link").textContent = new URL("play.html", location.href).href;
   $("status").textContent =
@@ -82,24 +88,54 @@ function render(s) {
   if (s.status !== "playing") {
     $("timer").textContent = "--:--";
     $("timer").classList.remove("low");
+    $("barfill").style.transform = "scaleX(0)";
   }
 
   const body = $("teams");
   body.textContent = "";
-  s.teams.forEach((t, i) => {
+  s.teams.slice().sort((a, b) => b.score - a.score).forEach((t, i) => {
     const tr = document.createElement("tr");
-    cell(tr, i + 1);
+    cell(tr, i + 1, "r");
     cell(tr, t.team);
     if (s.status === "playing") cell(tr, t.solved ? "פתרו" : "עובדים", t.solved ? "ok" : "");
     else cell(tr, "");
-    cell(tr, t.wrong || "");
-    cell(tr, t.hints || "");
-    cell(tr, t.score);
+    cell(tr, t.wrong || "", "n");
+    cell(tr, t.hints || "", "n");
+    cell(tr, t.score, "n");
     body.appendChild(tr);
   });
 
   $("q").textContent = s.question || "";
   $("a").textContent = s.answer || "";
+
+  $("dot").classList.toggle("done", s.status !== "playing");
+  const lit = s.status === "waiting" ? 1 :
+    s.status === "finished" ? 9 :
+    Math.round(((s.step - 1) / Math.max(1, s.total_steps)) * 9) + 1;
+  const key = s.status + ":" + lit;
+  if (key !== lastMenKey) {
+    lastMenKey = key;
+    $("menwrap").innerHTML = FX.menorah(lit, {});
+  }
+  if (s.status === "playing" && lastStep !== s.step) {
+    if (lastStep > 0) { FX.gong(); FX.burst(60); }
+    lastStep = s.step;
+    lastSolved = 0;
+  }
+  if (s.status === "playing") {
+    const n = s.teams.filter((t) => t.solved).length;
+    if (n > lastSolved) FX.chime();
+    lastSolved = n;
+  }
+  if (s.status === "finished" && lastStatus !== "finished") {
+    FX.fanfare();
+    FX.burst(260);
+    setTimeout(() => FX.burst(200), 1000);
+  }
+  lastStatus = s.status;
+  const rows = s.teams.slice().sort((a, b) => b.score - a.score);
+  $("podiumWrap").hidden = s.status !== "finished";
+  if (s.status === "finished") FX.podium($("podium"), rows.slice(0, 3));
 }
 
 async function poll(returnOk) {
@@ -138,8 +174,13 @@ async function skip() {
 
 $("create").onclick = create;
 $("resume").onclick = resume;
-$("start").onclick = start;
+$("start").onclick = () => { FX.gong(); start(); };
 $("skip").onclick = skip;
+$("snd").onclick = () => {
+  FX.sound = !FX.sound;
+  $("snd").textContent = FX.sound ? "צלילים: פעילים" : "צלילים: כבויים";
+  if (FX.sound) FX.chime();
+};
 $("toggleqa").onclick = () => {
   const qa = $("qa");
   qa.hidden = !qa.hidden;
@@ -151,10 +192,13 @@ setInterval(() => {
     const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
     $("timer").textContent = fmt(left);
     $("timer").classList.toggle("low", left <= 60);
+    $("barfill").style.transform = "scaleX(" + (left / Math.max(1, totalSec)).toFixed(3) + ")";
   }
 }, 250);
 setInterval(poll, 2000);
 
+FX.embers();
+$("setupMen").innerHTML = FX.menorah(1, {});
 (async () => {
   if (cred) {
     const ok = await poll(true);

@@ -3,69 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מסך מנהל</title>
+<meta name="theme-color" content="#0b0a1f">
+<title>מסך מנהל · חדר הנרות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<div class="wrap wide">
+<body class="wide">
+<canvas id="fx"></canvas>
+<div class="app">
 
-  <section id="setup" hidden>
-    <h1>הפעלת ערב</h1>
+  <section id="setup" class="screen" hidden>
+    <div class="hero">
+      <div id="setupMen" class="menwrap"></div>
+      <div class="eyebrow">מסך מנהל</div>
+      <h1 class="title">חדר הנרות</h1>
+    </div>
     <div class="card">
       <h2>ערב חדש</h2>
+      <label for="theme">נושא</label>
       <select id="theme"></select>
-      <input id="pin" placeholder="סיסמת מנהל, לפחות 4 תווים">
-      <button id="create" class="gold" style="width:100%;margin-top:8px">יצירת ערב</button>
+      <label for="pin">סיסמת מנהל</label>
+      <input id="pin" placeholder="לפחות 4 תווים" autocomplete="off">
+      <button id="create" class="btn">יצירת ערב</button>
     </div>
     <div class="card">
       <h2>המשך ערב קיים</h2>
-      <input id="rcode" inputmode="numeric" maxlength="4" placeholder="קוד הערב">
-      <input id="rpin" placeholder="סיסמת מנהל">
-      <button id="resume" style="width:100%;margin-top:8px">המשך</button>
+      <label for="rcode">קוד הערב</label>
+      <input id="rcode" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off">
+      <label for="rpin">סיסמת מנהל</label>
+      <input id="rpin" placeholder="סיסמה" autocomplete="off">
+      <button id="resume" class="btn ghost">המשך</button>
     </div>
-    <p id="setupmsg" class="msg" style="color:#ff8a7a"></p>
+    <p id="setupmsg" class="msg bad"></p>
   </section>
 
-  <section id="panel" hidden>
-    <div class="top">
-      <div>
-        <div class="muted">קוד הערב</div>
+  <section id="panel" class="screen" hidden>
+    <div class="hhead">
+      <div class="codebox">
+        <div class="eyebrow">קוד הערב</div>
         <div id="code" class="big-code"></div>
+        <div class="muted small">כתובת למשתתפים: <span id="link"></span></div>
       </div>
-      <div style="text-align:center">
-        <div id="lockno" class="muted"></div>
-        <div id="timer" class="timer" style="font-size:44px">00:00</div>
-      </div>
-    </div>
-    <p class="muted">כתובת למשתתפים: <span id="link"></span></p>
-    <p class="status"><span id="status"></span> · <span id="count">0</span> זוגות</p>
-
-    <div class="card">
-      <table>
-        <thead><tr><th>#</th><th>זוג</th><th>מצב</th><th>טעויות</th><th>רמזים</th><th>ניקוד</th></tr></thead>
-        <tbody id="teams"></tbody>
-      </table>
-    </div>
-
-    <div class="row">
-      <button id="start" class="gold">התחל</button>
-      <button id="skip">דלג לחידה הבאה</button>
-    </div>
-
-    <div class="card" style="margin-top:16px">
-      <button id="toggleqa">הצג חידה ותשובה (למנחה)</button>
-      <div id="qa" hidden>
-        <p id="q"></p>
-        <p>תשובה: <span id="a"></span></p>
+      <div>
+        <div id="lockno" class="eyebrow center"></div>
+        <div id="timer" class="bigtimer">--:--</div>
+        <div class="bar"><i id="barfill"></i></div>
       </div>
     </div>
-    <p id="panelmsg" class="msg" style="color:#ff8a7a"></p>
+
+    <div id="menwrap" class="menwrap big"></div>
+    <p class="status center"><span class="dot" id="dot"></span><span id="status"></span> · <span id="count">0</span> זוגות</p>
+
+    <div class="hgrid">
+      <div>
+        <div id="podiumWrap" hidden>
+          <div id="podium" class="podium"></div>
+        </div>
+        <div class="card">
+          <button id="start" class="btn pulse">התחל את המשחק</button>
+          <button id="skip" class="btn ghost">דלג לחידה הבאה</button>
+          <button id="snd" class="btn ghost">צלילים: פעילים</button>
+          <button id="toggleqa" class="btn ghost">הצג חידה ותשובה (למנחה)</button>
+          <div id="qa" hidden>
+            <p id="q"></p>
+            <p>תשובה: <b id="a"></b></p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <table class="board">
+          <thead><tr><th>#</th><th>זוג</th><th>מצב</th><th class="n">טעויות</th><th class="n">רמזים</th><th class="n">ניקוד</th></tr></thead>
+          <tbody id="teams"></tbody>
+        </table>
+      </div>
+    </div>
+    <p id="panelmsg" class="msg bad"></p>
   </section>
 
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
+<script src="fx.js"></script>
 <script src="host.js"></script>
 </body>
 </html>

@@ -1,8 +1,30 @@
 <!doctype html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>חדר הנרות</title>
-<link rel="stylesheet" href="style.css"></head>
-<body><div class="wrap"><h1>חדר הנרות</h1>
-<p><a href="play.html" style="color:#f5b942">כניסה לזוגות</a></p>
-<p><a href="host.html" style="color:#f5b942">מסך מנהל</a></p></div></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0a1f">
+<title>חדר הנרות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="app">
+  <div class="hero">
+    <div id="men" class="menwrap big"></div>
+    <div class="eyebrow">חנוכה · חדר בריחה</div>
+    <h1 class="title">חדר הנרות</h1>
+    <p class="sub">תעלומת פך השמן</p>
+  </div>
+  <div class="card">
+    <a class="btn pulse" href="play.html" style="text-decoration:none">כניסה לזוגות</a>
+    <a class="btn ghost" href="host.html" style="text-decoration:none">מסך מנהל</a>
+  </div>
+</div>
+<script src="fx.js"></script>
+<script>FX.embers();document.getElementById("men").innerHTML=FX.menorah(9,{});</script>
+</body>
 </html>
