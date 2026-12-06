@@ -176,6 +176,14 @@ $("create").onclick = create;
 $("resume").onclick = resume;
 $("start").onclick = () => { FX.gong(); start(); };
 $("skip").onclick = skip;
+$("newev").onclick = async () => {
+  if (!window.confirm("לצאת מהערב הנוכחי וליצור ערב חדש?")) return;
+  cred = null;
+  try { localStorage.removeItem("escape_host"); } catch (e) {}
+  st = null;
+  show("setup");
+  await loadThemes();
+};
 $("snd").onclick = () => {
   FX.sound = !FX.sound;
   $("snd").textContent = FX.sound ? "צלילים: פעילים" : "צלילים: כבויים";
