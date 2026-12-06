@@ -12,6 +12,8 @@
 </head>
 <body>
 <canvas id="fx"></canvas>
+<div id="dark" hidden></div>
+<button id="mute" class="mute" aria-label="צלילים">🔊</button>
 <div class="app">
 
   <div id="conn" class="card" hidden>אין חיבור לשרת. מנסים שוב...</div>
@@ -35,9 +37,11 @@
 
   <section id="wait" class="screen" hidden>
     <div class="hero">
-      <div id="waitMen" class="menwrap"></div>
+      <div id="waitMen" class="menwrap sm"></div>
       <h2 class="title sm">ממתינים להתחלה</h2>
     </div>
+    <div id="waitScene" class="scenebox"></div>
+    <div class="intro-note">הדלת נעולה. מישהו נעל את החדר...</div>
     <div class="card"><p id="story"></p></div>
     <p class="muted center">הזוג: <b id="waitteam"></b><br>החידה הראשונה נפתחת כשהמנחה תלחץ "התחל"</p>
     <button class="btn ghost leave">כניסה לערב אחר</button>
@@ -55,7 +59,8 @@
       </div>
     </div>
 
-    <div id="menwrap" class="menwrap"></div>
+    <div id="scenebox" class="scenebox"></div>
+    <div id="menwrap" class="menwrap sm"></div>
 
     <div id="card" class="parch">
       <div class="lockhead">
@@ -110,8 +115,9 @@
 </div>
 
 <div id="gate" class="gate" hidden>
-  <div>
-    <div class="k">המנעול נפתח</div>
+  <i class="dl"></i><i class="dr"></i>
+  <div class="gc">
+    <div id="gateK" class="k"></div>
     <div id="gateL" class="tile big"></div>
     <p id="gateT"></p>
   </div>

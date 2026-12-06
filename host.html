@@ -58,6 +58,7 @@
 
     <div class="hgrid">
       <div>
+        <div id="sceneBox" class="scenebox"></div>
         <div id="podiumWrap" hidden>
           <div id="podium" class="podium"></div>
         </div>
@@ -75,7 +76,7 @@
       </div>
       <div class="card">
         <table class="board">
-          <thead><tr><th>#</th><th>זוג</th><th>מצב</th><th class="n">טעויות</th><th class="n">רמזים</th><th class="n">ניקוד</th></tr></thead>
+          <thead><tr><th>#</th><th>זוג</th><th>מצב</th><th class="n">טעויות</th><th class="n">רמזים</th><th class="n">ניקוד</th><th></th></tr></thead>
           <tbody id="teams"></tbody>
         </table>
       </div>
@@ -84,6 +85,12 @@
   </section>
 
 </div>
+
+<div id="gate" class="gate" hidden>
+  <i class="dl"></i><i class="dr"></i>
+  <div class="gc"><div id="gateK" class="k"></div><div id="gateL" class="tile big"></div><p id="gateT"></p></div>
+</div>
+<div id="cd" class="cd" hidden><div><div id="cdn" class="cdn"></div><p id="cdt"></p></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>

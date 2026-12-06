@@ -33,9 +33,25 @@ let sending = false;
 let shownScore = 0;
 let storyState = 0;
 let doneShown = false;
+let prevStatus = null;
+let sceneStep = -1;
+let lastTick = -1;
 
 function show(id) {
   for (const x of ["join", "wait", "play", "done"]) $(x).hidden = x !== id;
+  $("dark").hidden = !(id === "play" || id === "wait");
+}
+document.addEventListener("pointermove", (e) => {
+  const d = $("dark");
+  d.style.setProperty("--x", e.clientX + "px");
+  d.style.setProperty("--y", e.clientY + "px");
+});
+function setScene(s) {
+  if (sceneStep !== s.step) {
+    sceneStep = s.step;
+    $("scenebox").innerHTML = FX.scene(FX.kindFor(s.step, s.total_steps));
+  }
+  $("scenebox").firstChild.classList.toggle("open", !!s.solved);
 }
 function fmt(sec) {
   return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
@@ -87,17 +103,22 @@ function renderClues(list, target) {
   }
 }
 
+function openGate(kicker, letter, text) {
+  const g = $("gate");
+  $("gateK").textContent = kicker;
+  $("gateL").textContent = letter || "";
+  $("gateL").hidden = !letter;
+  $("gateT").textContent = text || "";
+  g.hidden = true;
+  void g.offsetWidth;
+  g.hidden = false;
+  FX.creak();
+  setTimeout(() => FX.burst(90), 900);
+  setTimeout(() => { g.hidden = true; }, 2850);
+}
 function showGate(prevStep, s) {
   const c = (s.clues || []).find((x) => x.step === prevStep);
-  const g = $("gate");
-  $("gateL").textContent = c && c.clue ? c.clue : "✓";
-  $("gateT").textContent = c && c.clue ? "האות שנאספה, שמרו אותה למנעול האחרון" : "";
-  g.hidden = false;
-  g.style.animation = "none";
-  void g.offsetWidth;
-  g.style.animation = "";
-  FX.burst(90);
-  setTimeout(() => { g.hidden = true; }, 2500);
+  openGate("המנעול נפתח", c && c.clue, c && c.clue ? "האות שנאספה. שמרו אותה למנעול האחרון" : "ממשיכים לחדר הבא");
 }
 
 function resetStep() {
@@ -140,6 +161,8 @@ function render(s) {
   setScore(s.score);
 
   if (s.status === "waiting") {
+    prevStatus = "waiting";
+    if (!$("waitScene").firstChild) $("waitScene").innerHTML = FX.scene(0);
     $("waitMen").innerHTML = FX.menorah(1, {});
     typeStory(s.story || "");
     show("wait");
@@ -152,6 +175,8 @@ function render(s) {
   }
 
   show("play");
+  if (prevStatus === "waiting") openGate("הדלתות ננעלות", "", "בהצלחה! הזמן רץ");
+  prevStatus = "playing";
   totalSec = s.seconds_total || 300;
   endAt = Date.now() + s.seconds_left * 1000;
   if (lastStep !== s.step) {
@@ -169,6 +194,7 @@ function render(s) {
     $("menwrap").innerHTML = FX.menorah(sc, { fresh: inc ? FX.order[sc - 1] : -1 });
   }
 
+  setScene(s);
   $("lockno").textContent = "מנעול " + s.step + " מתוך " + s.total_steps;
   $("question").textContent = s.question || "";
   $("solvedbox").hidden = !s.solved;
@@ -255,11 +281,14 @@ async function submit() {
       msg("נכון! קיבלתם " + data.points + " נקודות", "good");
       $("answer").value = "";
       $("lock").classList.add("open");
+      $("scenebox").firstChild.classList.add("open");
       popPoints(data.points);
+      FX.chime();
       FX.burst(120);
       break;
     case "wrong": {
       msg("לא נכון. יורדות 10 נקודות מהחידה. ממתינים 5 שניות", "bad");
+      FX.wrong();
       const card = $("card");
       card.classList.remove("shake");
       void card.offsetWidth;
@@ -316,12 +345,14 @@ function leave() {
   lastLit = -1;
   storyState = 0;
   doneShown = false;
+  prevStatus = null;
+  sceneStep = -1;
   showJoin();
 }
 document.querySelectorAll(".leave").forEach((b) => { b.onclick = leave; });
-$("joinbtn").onclick = join;
+$("joinbtn").onclick = () => { FX.click(); join(); };
 $("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
-$("send").onclick = submit;
+$("send").onclick = () => { FX.click(); submit(); };
 $("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
 $("hint1btn").onclick = () => getHint(1);
 $("hint2btn").onclick = () => getHint(2);
@@ -332,9 +363,20 @@ setInterval(() => {
     $("timer").textContent = fmt(left);
     $("arc").style.strokeDashoffset = (CIRC * (1 - left / Math.max(1, totalSec))).toFixed(1);
     $("ringwrap").classList.toggle("low", left <= 60);
+    $("dark").classList.toggle("danger", left <= 60 && left > 0);
+    if (left <= 10 && left > 0 && left !== lastTick) { lastTick = left; FX.tick(); }
   }
 }, 250);
 setInterval(poll, 3000);
 
+const muteBtn = $("mute");
+function paintMute() { muteBtn.textContent = FX.sound ? "🔊" : "🔇"; }
+muteBtn.onclick = () => {
+  FX.sound = !FX.sound;
+  try { localStorage.setItem("escape_sound", FX.sound ? "1" : "0"); } catch (e) {}
+  paintMute();
+  if (FX.sound) FX.click();
+};
+paintMute();
 FX.embers();
 if (gameId) poll(); else showJoin();

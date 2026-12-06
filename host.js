@@ -12,6 +12,7 @@ let lastStep = -1;
 let lastStatus = "";
 let lastMenKey = "";
 let lastSolved = 0;
+let sceneKey = "";
 
 function show(id) {
   $("setup").hidden = id !== "setup";
@@ -102,11 +103,27 @@ function render(s) {
     cell(tr, t.wrong || "", "n");
     cell(tr, t.hints || "", "n");
     cell(tr, t.score, "n");
+    const tdx = document.createElement("td");
+    const bx = document.createElement("button");
+    bx.className = "x";
+    bx.textContent = "הסרה";
+    bx.onclick = () => removeTeam(t.team);
+    tdx.appendChild(bx);
+    tr.appendChild(tdx);
     body.appendChild(tr);
   });
 
   $("q").textContent = s.question || "";
   $("a").textContent = s.answer || "";
+
+  const sk = s.status + ":" + s.step;
+  if (sk !== sceneKey) {
+    sceneKey = sk;
+    $("sceneBox").innerHTML = FX.scene(s.status === "playing" ? FX.kindFor(s.step, s.total_steps) : 0);
+  }
+  const allDone = s.status === "finished" ||
+    (s.status === "playing" && s.teams.length > 0 && s.teams.every((t) => t.solved));
+  $("sceneBox").firstChild.classList.toggle("open", allDone);
 
   $("dot").classList.toggle("done", s.status !== "playing");
   const lit = s.status === "waiting" ? 1 :
@@ -118,7 +135,10 @@ function render(s) {
     $("menwrap").innerHTML = FX.menorah(lit, {});
   }
   if (s.status === "playing" && lastStep !== s.step) {
-    if (lastStep > 0) { FX.gong(); FX.burst(60); }
+    if (lastStep > 0) {
+      FX.gong();
+      openGate("המנעול נפתח", String(s.step), "חדר " + s.step + " מתוך " + s.total_steps);
+    }
     lastStep = s.step;
     lastSolved = 0;
   }
@@ -160,6 +180,50 @@ async function poll(returnOk) {
   return true;
 }
 
+function openGate(kicker, big, text) {
+  const g = $("gate");
+  $("gateK").textContent = kicker;
+  $("gateL").textContent = big;
+  $("gateT").textContent = text;
+  g.hidden = true;
+  void g.offsetWidth;
+  g.hidden = false;
+  FX.creak();
+  setTimeout(() => FX.burst(80), 900);
+  setTimeout(() => { g.hidden = true; }, 2850);
+}
+
+function countdown(done) {
+  const box = $("cd");
+  box.hidden = false;
+  $("cdt").textContent = "הדלתות ננעלות...";
+  const seq = ["3", "2", "1", "לך!"];
+  let i = 0;
+  (function next() {
+    if (i >= seq.length) { box.hidden = true; done(); return; }
+    const n = $("cdn");
+    n.textContent = seq[i];
+    n.style.animation = "none";
+    void n.offsetWidth;
+    n.style.animation = "";
+    if (i < 3) FX.tick(); else FX.gong();
+    i++;
+    setTimeout(next, i === 4 ? 900 : 1000);
+  })();
+}
+
+async function removeTeam(name) {
+  if (!window.confirm("להסיר את הזוג \"" + name + "\" מהערב?")) return;
+  const { error } = await sb.rpc("escape_remove_team", { p_code: cred.code, p_pin: cred.pin, p_team: name });
+  if (error) {
+    panelMsg((error.message || "").includes("escape_remove_team") || error.code === "PGRST202"
+      ? "חסרה הפונקציה escape_remove_team בשרת. הריצו את הסקריפט שנשלח"
+      : "שגיאה בהסרה: " + error.message);
+    return;
+  }
+  await poll();
+}
+
 async function start() {
   const { error } = await sb.rpc("escape_start", { p_code: cred.code, p_pin: cred.pin });
   if (error) panelMsg("לא ניתן להתחיל: " + error.message);
@@ -174,7 +238,7 @@ async function skip() {
 
 $("create").onclick = create;
 $("resume").onclick = resume;
-$("start").onclick = () => { FX.gong(); start(); };
+$("start").onclick = () => { countdown(start); };
 $("skip").onclick = skip;
 $("newev").onclick = async () => {
   if (!window.confirm("לצאת מהערב הנוכחי וליצור ערב חדש?")) return;
