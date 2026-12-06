@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חדר הנרות</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div id="conn" class="card" hidden>אין חיבור לשרת. מנסים שוב...</div>
+
+  <section id="join" hidden>
+    <h1>חדר הנרות</h1>
+    <p>הכניסו את קוד הערב ואת שם הזוג.</p>
+    <div class="card">
+      <input id="code" inputmode="numeric" maxlength="4" placeholder="קוד הערב">
+      <input id="teamname" maxlength="30" placeholder="שם הזוג">
+      <button id="joinbtn" class="gold" style="width:100%;margin-top:8px">הצטרפות</button>
+      <p id="joinmsg" class="msg bad"></p>
+    </div>
+  </section>
+
+  <section id="wait" hidden>
+    <h1>ממתינים להתחלה</h1>
+    <div class="card">
+      <p id="story"></p>
+      <p class="muted">הזוג: <span id="waitteam"></span></p>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="top">
+      <div>
+        <div id="team"></div>
+        <div class="muted">ניקוד: <span id="score">0</span></div>
+      </div>
+      <div id="timer" class="timer">00:00</div>
+    </div>
+
+    <div id="candles" class="candles"></div>
+
+    <div id="card" class="parch">
+      <p id="lockno" class="lockno"></p>
+      <p id="question" class="question"></p>
+      <div id="solvedbox" class="solved" hidden>פתרתם! ממתינים לשאר הזוגות או לסוף הזמן.</div>
+      <div id="answerrow" hidden>
+        <input id="answer" placeholder="התשובה">
+        <button id="send" class="gold" style="width:100%">פתיחת המנעול</button>
+      </div>
+      <p id="msg" class="msg"></p>
+    </div>
+
+    <div id="hints">
+      <div id="hint1text" class="hintbox" hidden></div>
+      <div id="hint2text" class="hintbox" hidden></div>
+      <div class="row">
+        <button id="hint1btn"></button>
+        <button id="hint2btn"></button>
+      </div>
+    </div>
+
+    <div id="clueswrap" class="card" hidden>
+      <div class="muted">האותיות שנאספו</div>
+      <div id="clues" class="clues"></div>
+    </div>
+  </section>
+
+  <section id="done" hidden>
+    <h1>הערב הסתיים</h1>
+    <p>הפך נמצא, והנרות דולקים.</p>
+    <div id="cluesdone" class="clues" style="margin:12px 0"></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>#</th><th>זוג</th><th>ניקוד</th></tr></thead>
+        <tbody id="board"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

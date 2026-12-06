@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסך מנהל</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap wide">
+
+  <section id="setup" hidden>
+    <h1>הפעלת ערב</h1>
+    <div class="card">
+      <h2>ערב חדש</h2>
+      <select id="theme"></select>
+      <input id="pin" placeholder="סיסמת מנהל, לפחות 4 תווים">
+      <button id="create" class="gold" style="width:100%;margin-top:8px">יצירת ערב</button>
+    </div>
+    <div class="card">
+      <h2>המשך ערב קיים</h2>
+      <input id="rcode" inputmode="numeric" maxlength="4" placeholder="קוד הערב">
+      <input id="rpin" placeholder="סיסמת מנהל">
+      <button id="resume" style="width:100%;margin-top:8px">המשך</button>
+    </div>
+    <p id="setupmsg" class="msg" style="color:#ff8a7a"></p>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="top">
+      <div>
+        <div class="muted">קוד הערב</div>
+        <div id="code" class="big-code"></div>
+      </div>
+      <div style="text-align:center">
+        <div id="lockno" class="muted"></div>
+        <div id="timer" class="timer" style="font-size:44px">00:00</div>
+      </div>
+    </div>
+    <p class="muted">כתובת למשתתפים: <span id="link"></span></p>
+    <p class="status"><span id="status"></span> · <span id="count">0</span> זוגות</p>
+
+    <div class="card">
+      <table>
+        <thead><tr><th>#</th><th>זוג</th><th>מצב</th><th>טעויות</th><th>רמזים</th><th>ניקוד</th></tr></thead>
+        <tbody id="teams"></tbody>
+      </table>
+    </div>
+
+    <div class="row">
+      <button id="start" class="gold">התחל</button>
+      <button id="skip">דלג לחידה הבאה</button>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <button id="toggleqa">הצג חידה ותשובה (למנחה)</button>
+      <div id="qa" hidden>
+        <p id="q"></p>
+        <p>תשובה: <span id="a"></span></p>
+      </div>
+    </div>
+    <p id="panelmsg" class="msg" style="color:#ff8a7a"></p>
+  </section>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="host.js"></script>
+</body>
+</html>
