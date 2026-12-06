@@ -235,6 +235,17 @@
   function creak() { tone(82, 1.1, "sawtooth", 0.04); tone(97, 0.9, "triangle", 0.04, 0.15); tone(60, 1.2, "sine", 0.08, 0.05); }
   function tick() { tone(1000, 0.04, "square", 0.02); }
 
-  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, kindFor: kindFor, click: click, wrong: wrong, creak: creak, tick: tick };
+  function guide() {
+    const id = ++mid;
+    return '<svg viewBox="0 0 60 84" class="gsv" aria-hidden="true"><defs><radialGradient id="gf' + id + '" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#ffe28a"/><stop offset=".8" stop-color="#ffb43c"/><stop offset="1" stop-color="#ff6b2c"/></radialGradient></defs>' +
+      '<ellipse cx="30" cy="48" rx="30" ry="34" fill="#ffb43c" opacity=".18"/>' +
+      '<path class="gfl" d="M30 4C42 20 53 34 53 54a23 23 0 0 1-46 0C7 34 18 20 30 4Z" fill="url(#gf' + id + ')"/>' +
+      '<ellipse class="geye" cx="22" cy="52" rx="3" ry="4.6" fill="#2b1600"/><ellipse class="geye" cx="38" cy="52" rx="3" ry="4.6" fill="#2b1600"/>' +
+      '<circle cx="23" cy="50" r="1.1" fill="#fff"/><circle cx="39" cy="50" r="1.1" fill="#fff"/>' +
+      '<path d="M23 62q7 7 14 0" fill="none" stroke="#2b1600" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<circle cx="16" cy="60" r="4" fill="#ff6b2c" opacity=".45"/><circle cx="44" cy="60" r="4" fill="#ff6b2c" opacity=".45"/>' +
+      '<rect x="22" y="76" width="16" height="8" rx="2" fill="#f4ead2"/></svg>';
+  }
+  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, guide: guide, kindFor: kindFor, click: click, wrong: wrong, creak: creak, tick: tick };
   window.FX = FX;
 })();

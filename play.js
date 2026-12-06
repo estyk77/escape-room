@@ -36,6 +36,10 @@ let doneShown = false;
 let prevStatus = null;
 let sceneStep = -1;
 let lastTick = -1;
+let qStep = -1;
+let qTimer = null;
+let padMode = "";
+let sawPlaying = false;
 
 function show(id) {
   for (const x of ["join", "wait", "play", "done"]) $(x).hidden = x !== id;
@@ -92,6 +96,66 @@ function typeStory(txt) {
   })();
 }
 
+function typeInto(el, txt, speed) {
+  clearTimeout(qTimer);
+  let k = 0;
+  (function step() {
+    k++;
+    el.textContent = txt.slice(0, k);
+    if (k < txt.length) qTimer = setTimeout(step, speed || 16);
+  })();
+}
+
+const HEB = ["קראטוןםפש", "דגכעיחלךף", "זסבהנמצתץ"];
+function parseQ(q) {
+  const m = /^\s*\[(מספר|מילה)\]\s*/.exec(q || "");
+  return { mode: m ? (m[1] === "מספר" ? "num" : "word") : "text", text: m ? q.slice(m[0].length) : (q || "") };
+}
+function pressKey(ch) {
+  const a = $("answer");
+  if (ch === "DEL") a.value = a.value.slice(0, -1);
+  else if (a.value.length < 30) a.value += ch;
+  FX.click();
+}
+function buildPad(mode) {
+  if (padMode === mode) return;
+  padMode = mode;
+  const pad = $("pad");
+  pad.textContent = "";
+  pad.hidden = mode === "text";
+  pad.className = "pad " + mode;
+  $("answer").inputMode = mode === "text" ? "text" : "none";
+  $("answer").placeholder = mode === "num" ? "המספר" : "התשובה שלכם";
+  if (mode === "text") return;
+  const keys = mode === "num"
+    ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "DEL", "0"]
+    : HEB.join("").split("").concat([" ", "DEL"]);
+  for (const k of keys) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "key" + (k === "DEL" ? " del" : "") + (k === " " ? " sp" : "");
+    b.textContent = k === "DEL" ? "⌫" : k === " " ? "רווח" : k;
+    b.onclick = () => pressKey(k);
+    pad.appendChild(b);
+  }
+}
+
+function renderInv(list) {
+  const got = (list || []).filter((c) => c.clue).map((c) => c.clue);
+  const inv = $("inv");
+  const had = inv.children.length ? inv.querySelectorAll(".got").length : 0;
+  inv.textContent = "";
+  for (let i = 0; i < 4; i++) {
+    const sp = document.createElement("span");
+    if (got[i]) {
+      sp.className = "got" + (i >= had && had < got.length && inv.dataset.n !== String(got.length) ? " new" : "");
+      sp.textContent = got[i];
+    }
+    inv.appendChild(sp);
+  }
+  inv.dataset.n = String(got.length);
+}
+
 function renderClues(list, target) {
   target.textContent = "";
   for (const c of list) {
@@ -129,8 +193,37 @@ function resetStep() {
   tickWait();
 }
 
+function finaleSeq() {
+  const scn = $("doneScene");
+  scn.innerHTML = FX.scene(4);
+  $("doneHead").classList.add("hid");
+  $("doneRest").classList.add("hid");
+  $("doneMen").innerHTML = FX.menorah(0, {});
+  setTimeout(() => { scn.firstChild.classList.add("open"); FX.gong(); FX.burst(160); }, 700);
+  setTimeout(() => { $("doneHead").classList.remove("hid"); }, 1700);
+  for (let i = 1; i <= 9; i++) {
+    setTimeout(() => {
+      $("doneMen").innerHTML = FX.menorah(i, { fresh: FX.order[i - 1] });
+      FX.tone(392 * Math.pow(1.122, i), 0.5, "sine", 0.07);
+      FX.burst(20);
+    }, 2000 + i * 420);
+  }
+  setTimeout(() => { $("doneRest").classList.remove("hid"); FX.fanfare(); FX.burst(260); }, 2000 + 10 * 420);
+}
+
 function renderDone(s) {
-  $("doneMen").innerHTML = FX.menorah(9, {});
+  if (!doneShown) {
+    doneShown = true;
+    if (sawPlaying) {
+      finaleSeq();
+    } else {
+      $("doneScene").innerHTML = FX.scene(4);
+      $("doneScene").firstChild.classList.add("open");
+      $("doneMen").innerHTML = FX.menorah(9, {});
+      $("doneHead").classList.remove("hid");
+      $("doneRest").classList.remove("hid");
+    }
+  }
   renderClues(s.clues || [], $("doneClues"));
   const rows = s.board || [];
   FX.podium($("podium"), rows.slice(0, 3));
@@ -147,11 +240,6 @@ function renderDone(s) {
     });
     body.appendChild(tr);
   });
-  if (!doneShown) {
-    doneShown = true;
-    FX.burst(220);
-    setTimeout(() => FX.burst(160), 900);
-  }
 }
 
 function render(s) {
@@ -175,6 +263,7 @@ function render(s) {
   }
 
   show("play");
+  sawPlaying = true;
   if (prevStatus === "waiting") openGate("הדלתות ננעלות", "", "בהצלחה! הזמן רץ");
   prevStatus = "playing";
   totalSec = s.seconds_total || 300;
@@ -196,7 +285,13 @@ function render(s) {
 
   setScene(s);
   $("lockno").textContent = "מנעול " + s.step + " מתוך " + s.total_steps;
-  $("question").textContent = s.question || "";
+  const pq = parseQ(s.question);
+  buildPad(pq.mode);
+  if (qStep !== s.step) {
+    qStep = s.step;
+    typeInto($("question"), pq.text);
+  }
+  $("answerrow").classList.toggle("tab", pq.mode !== "text");
   $("solvedbox").hidden = !s.solved;
   $("answerrow").hidden = s.solved;
   if (s.solved) $("lock").classList.add("open");
@@ -208,7 +303,7 @@ function render(s) {
     el.hidden = !txt;
     if (txt) {
       const b = document.createElement("b");
-      b.textContent = "רמז " + n + ": ";
+      b.textContent = "שמש לוחש: ";
       el.append(b, document.createTextNode(txt));
     }
   }
@@ -219,9 +314,7 @@ function render(s) {
   b1.textContent = s.hint1_free ? "רמז ראשון (חינם, בדקה האחרונה)" : "רמז ראשון (פחות 20)";
   b2.textContent = "רמז שני (פחות 30)";
 
-  const cl = (s.clues || []).filter((c) => c.clue);
-  $("clueswrap").hidden = cl.length === 0;
-  renderClues(cl, $("clues"));
+  renderInv(s.clues);
 }
 
 async function poll() {
@@ -347,6 +440,9 @@ function leave() {
   doneShown = false;
   prevStatus = null;
   sceneStep = -1;
+  qStep = -1;
+  sawPlaying = false;
+  padMode = "";
   showJoin();
 }
 document.querySelectorAll(".leave").forEach((b) => { b.onclick = leave; });
@@ -379,5 +475,6 @@ muteBtn.onclick = () => {
   if (FX.sound) FX.click();
 };
 paintMute();
+document.querySelectorAll(".guide").forEach((g) => { g.innerHTML = FX.guide(); });
 FX.embers();
 if (gameId) poll(); else showJoin();

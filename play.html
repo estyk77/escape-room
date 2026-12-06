@@ -36,14 +36,13 @@
   </section>
 
   <section id="wait" class="screen" hidden>
-    <div class="hero">
-      <div id="waitMen" class="menwrap sm"></div>
-      <h2 class="title sm">ממתינים להתחלה</h2>
+    <div id="waitScene" class="scenebox stage"></div>
+    <div class="say">
+      <div class="guide"></div>
+      <div class="bub"><b>שמש</b><p id="story"></p></div>
     </div>
-    <div id="waitScene" class="scenebox"></div>
-    <div class="intro-note">הדלת נעולה. מישהו נעל את החדר...</div>
-    <div class="card"><p id="story"></p></div>
-    <p class="muted center">הזוג: <b id="waitteam"></b><br>החידה הראשונה נפתחת כשהמנחה תלחץ "התחל"</p>
+    <p class="muted center">הזוג: <b id="waitteam"></b><br>החדר נפתח כשהמנחה תלחץ "התחל"</p>
+    <div id="waitMen" class="menwrap sm"></div>
     <button class="btn ghost leave">כניסה לערב אחר</button>
   </section>
 
@@ -57,10 +56,11 @@
         <svg viewBox="0 0 76 76"><circle class="trk" cx="38" cy="38" r="32"/><circle id="arc" class="arc" cx="38" cy="38" r="32" transform="rotate(-90 38 38)"/></svg>
         <span id="timer">00:00</span>
       </div>
+      <div id="menwrap" class="menwrap sm"></div>
     </div>
+    <div id="inv" class="inv"></div>
 
-    <div id="scenebox" class="scenebox"></div>
-    <div id="menwrap" class="menwrap sm"></div>
+    <div id="scenebox" class="scenebox stage"></div>
 
     <div id="card" class="parch">
       <div class="lockhead">
@@ -71,46 +71,47 @@
         </svg>
         <span id="lockno"></span>
       </div>
-      <p id="question" class="question"></p>
+      <div class="say g2">
+        <div class="guide"></div>
+        <div class="bub"><p id="question" class="question"></p></div>
+      </div>
       <div id="solvedbox" class="solved" hidden>פתרתם! ממתינים לשאר הזוגות או לסוף הזמן</div>
       <div id="answerrow">
-        <input id="answer" placeholder="התשובה שלכם" autocomplete="off">
+        <input id="answer" class="tablet-in" placeholder="התשובה שלכם" autocomplete="off" maxlength="30">
+        <div id="pad" class="pad" hidden></div>
         <button id="send" class="btn">פתיחת המנעול</button>
       </div>
       <p id="msg" class="msg"></p>
-    </div>
-
-    <div id="hints">
-      <div id="hint1text" class="hintbox" hidden></div>
-      <div id="hint2text" class="hintbox" hidden></div>
-      <div class="hintrow">
-        <button id="hint1btn" class="btn ghost"></button>
-        <button id="hint2btn" class="btn ghost"></button>
+      <div id="hints">
+        <div id="hint1text" class="hintbox" hidden></div>
+        <div id="hint2text" class="hintbox" hidden></div>
+        <div class="hintrow">
+          <button id="hint1btn" class="btn ghost"></button>
+          <button id="hint2btn" class="btn ghost"></button>
+        </div>
       </div>
     </div>
-
-    <div id="clueswrap" class="card" hidden>
-      <div class="eyebrow center">האותיות שאספתם</div>
-      <div id="clues" class="tiles"></div>
-    </div>
-      <button id="leavePlay" class="btn ghost">יציאה מהמשחק</button>
+    <button id="leavePlay" class="btn ghost">יציאה מהמשחק</button>
   </section>
 
   <section id="done" class="screen" hidden>
-    <div class="hero">
+    <div id="doneScene" class="scenebox stage"></div>
+    <div id="doneHead" class="hero hid">
       <div id="doneMen" class="menwrap big"></div>
       <h1 class="title">הפך נמצא!</h1>
       <p class="sub">הנרות דולקים והחותם שלם</p>
       <div id="doneClues" class="tiles"></div>
     </div>
-    <div id="podium" class="podium"></div>
-    <div class="card">
-      <table class="board">
-        <thead><tr><th>#</th><th>זוג</th><th class="n">ניקוד</th></tr></thead>
-        <tbody id="board"></tbody>
-      </table>
+    <div id="doneRest" class="hid">
+      <div id="podium" class="podium"></div>
+      <div class="card">
+        <table class="board">
+          <thead><tr><th>#</th><th>זוג</th><th class="n">ניקוד</th></tr></thead>
+          <tbody id="board"></tbody>
+        </table>
+      </div>
+      <button class="btn ghost leave">כניסה לערב אחר</button>
     </div>
-    <button class="btn ghost leave">כניסה לערב אחר</button>
   </section>
 
 </div>
