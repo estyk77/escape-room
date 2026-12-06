@@ -308,6 +308,17 @@ function showJoin() {
   show("join");
 }
 
+function leave() {
+  try { localStorage.removeItem("escape_game"); } catch (e) {}
+  gameId = null;
+  state = null;
+  lastStep = -1;
+  lastLit = -1;
+  storyState = 0;
+  doneShown = false;
+  showJoin();
+}
+document.querySelectorAll(".leave").forEach((b) => { b.onclick = leave; });
 $("joinbtn").onclick = join;
 $("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
 $("send").onclick = submit;
