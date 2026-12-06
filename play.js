@@ -273,7 +273,16 @@ function renderDone(s) {
       $("doneRest").classList.remove("hid");
     }
   }
-  renderClues(s.clues || [], $("doneClues"));
+  const dc = $("doneClues");
+  if (!dc.children.length) {
+    "חותם".split("").forEach((ch, i) => {
+      const d = document.createElement("div");
+      d.className = "tile";
+      d.textContent = ch;
+      d.style.animationDelay = (sawPlaying ? 3.6 + i * 0.35 : i * 0.1) + "s";
+      dc.appendChild(d);
+    });
+  }
   const rows = s.board || [];
   FX.podium($("podium"), rows.slice(0, 3));
   const body = $("board");
@@ -490,6 +499,7 @@ function leave() {
   doneShown = false;
   prevStatus = null;
   sceneStep = -1;
+  $("doneClues").textContent = "";
   qStep = -1;
   sawPlaying = false;
   padMode = "";
