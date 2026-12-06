@@ -180,6 +180,55 @@ function openGate(kicker, letter, text) {
   setTimeout(() => FX.burst(90), 900);
   setTimeout(() => { g.hidden = true; }, 2850);
 }
+let cineOn = false;
+function playCine(total, done) {
+  if (cineOn) return;
+  cineOn = true;
+  const box = $("cine");
+  const scn = $("cineScene");
+  scn.innerHTML = FX.scene(0);
+  box.hidden = false;
+  scn.classList.remove("zoom");
+  void scn.offsetWidth;
+  scn.classList.add("zoom");
+  const slides = [
+    ["הלילה. בית המדרש.", "הנרות כבו. הדלתות נטרקו מאחוריכם."],
+    ["פך השמן נעלם.", "מישהו הניח אותו במקום נעול, וחתם עליו."],
+    [total + " מנעולים. זמן קצר.", "פצחו את החידות, אספו את האותיות, והחזירו את האור."]
+  ];
+  let i = 0, timer = null, finished = false;
+  function end() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    clearTimeout(qTimer);
+    box.hidden = true;
+    cineOn = false;
+    FX.gong();
+    done();
+  }
+  function next() {
+    if (finished) return;
+    if (i >= slides.length) { scn.firstChild.classList.add("open"); FX.chime(); timer = setTimeout(end, 1300); return; }
+    const s = slides[i++];
+    $("capH").textContent = s[0];
+    $("capP").textContent = "";
+    const cap = box.querySelector(".ccap");
+    cap.classList.remove("in");
+    void cap.offsetWidth;
+    cap.classList.add("in");
+    if (i === 1) FX.creak(); else FX.tick();
+    let k = 0;
+    (function type() {
+      k++;
+      $("capP").textContent = s[1].slice(0, k);
+      if (k < s[1].length && !finished) setTimeout(type, 28);
+    })();
+    timer = setTimeout(next, 3600);
+  }
+  $("cineSkip").onclick = end;
+  next();
+}
 function showGate(prevStep, s) {
   const c = (s.clues || []).find((x) => x.step === prevStep);
   openGate("המנעול נפתח", c && c.clue, c && c.clue ? "האות שנאספה. שמרו אותה למנעול האחרון" : "ממשיכים לחדר הבא");
@@ -264,7 +313,7 @@ function render(s) {
 
   show("play");
   sawPlaying = true;
-  if (prevStatus === "waiting") openGate("הדלתות ננעלות", "", "בהצלחה! הזמן רץ");
+  if (prevStatus === "waiting") playCine(s.total_steps, () => {});
   prevStatus = "playing";
   totalSec = s.seconds_total || 300;
   endAt = Date.now() + s.seconds_left * 1000;
@@ -284,9 +333,10 @@ function render(s) {
   }
 
   setScene(s);
+  document.documentElement.style.setProperty("--s", String(Math.min(1, ((s.solved ? s.step : s.step - 1)) / Math.max(1, s.total_steps))));
   $("lockno").textContent = "מנעול " + s.step + " מתוך " + s.total_steps;
   const pq = parseQ(s.question);
-  buildPad(pq.mode);
+  buildPad("text");
   if (qStep !== s.step) {
     qStep = s.step;
     typeInto($("question"), pq.text);

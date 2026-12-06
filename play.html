@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="world"><i class="w-night"></i><i class="w-dawn"></i><i class="w-sun"></i><i class="w-beam"></i></div>
 <canvas id="fx"></canvas>
 <div id="dark" hidden></div>
 <button id="mute" class="mute" aria-label="צלילים">🔊</button>
@@ -114,6 +115,12 @@
     </div>
   </section>
 
+</div>
+
+<div id="cine" class="cine" hidden>
+  <div id="cineScene" class="cscene"></div>
+  <div class="ccap"><h2 id="capH"></h2><p id="capP"></p></div>
+  <button id="cineSkip" class="skip">דילוג</button>
 </div>
 
 <div id="gate" class="gate" hidden>
