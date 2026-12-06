@@ -38,10 +38,12 @@ let sceneStep = -1;
 let lastTick = -1;
 let qStep = -1;
 let qTimer = null;
-let padMode = "";
 let sawPlaying = false;
+let ambUrgent = false;
+let ambOn = false;
 
 function show(id) {
+  if (id !== "play" && ambOn) { ambOn = false; FX.ambient(false); }
   for (const x of ["join", "wait", "play", "done"]) $(x).hidden = x !== id;
   $("dark").hidden = !(id === "play" || id === "wait");
 }
@@ -106,38 +108,195 @@ function typeInto(el, txt, speed) {
   })();
 }
 
-const HEB = ["קראטוןםפש", "דגכעיחלךף", "זסבהנמצתץ"];
 function parseQ(q) {
-  const m = /^\s*\[(מספר|מילה)\]\s*/.exec(q || "");
-  return { mode: m ? (m[1] === "מספר" ? "num" : "word") : "text", text: m ? q.slice(m[0].length) : (q || "") };
+  const m = /^\s*\[([^\]]+)\]\s*/.exec(q || "");
+  if (!m) return { kind: "text", arg: "", text: q || "" };
+  const raw = m[1];
+  const c = raw.indexOf(":");
+  return { kind: c < 0 ? raw : raw.slice(0, c), arg: c < 0 ? "" : raw.slice(c + 1), text: q.slice(m[0].length) };
 }
-function pressKey(ch) {
-  const a = $("answer");
-  if (ch === "DEL") a.value = a.value.slice(0, -1);
-  else if (a.value.length < 30) a.value += ch;
-  FX.click();
+function buildPad() {
+  $("pad").hidden = true;
 }
-function buildPad(mode) {
-  if (padMode === mode) return;
-  padMode = mode;
-  const pad = $("pad");
-  pad.textContent = "";
-  pad.hidden = mode === "text";
-  pad.className = "pad " + mode;
-  $("answer").inputMode = mode === "text" ? "text" : "none";
-  $("answer").placeholder = mode === "num" ? "המספר" : "התשובה שלכם";
-  if (mode === "text") return;
-  const keys = mode === "num"
-    ? ["1", "2", "3", "4", "5", "6", "7", "8", "9", "DEL", "0"]
-    : HEB.join("").split("").concat([" ", "DEL"]);
-  for (const k of keys) {
-    const b = document.createElement("button");
+function setAns(v) { $("answer").value = v; }
+function el(tag, cls, txt) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+}
+
+/* --- widgets: each one fills #answer, the server still checks the answer --- */
+function wOrder(lines) {
+  const box = $("widget");
+  box.className = "widget w-order";
+  const cards = lines.map((l) => /^([א-ת])\.\s*(.+)$/.exec(l)).filter(Boolean).map((m) => [m[1], m[2]]);
+  const seq = [];
+  const els = cards.map(([k, t]) => {
+    const b = el("button", "ocard");
     b.type = "button";
-    b.className = "key" + (k === "DEL" ? " del" : "") + (k === " " ? " sp" : "");
-    b.textContent = k === "DEL" ? "⌫" : k === " " ? "רווח" : k;
-    b.onclick = () => pressKey(k);
-    pad.appendChild(b);
+    b.append(el("i", "num"), el("span", "", t));
+    b.onclick = () => {
+      FX.click();
+      const i = seq.indexOf(k);
+      if (i >= 0) seq.splice(i); else seq.push(k);
+      paint();
+    };
+    box.appendChild(b);
+    return [k, b];
+  });
+  function paint() {
+    els.forEach(([k, b]) => {
+      const i = seq.indexOf(k);
+      b.classList.toggle("on", i >= 0);
+      b.firstChild.textContent = i >= 0 ? String(i + 1) : "";
+    });
+    setAns(seq.length === cards.length ? seq.join("") : "");
   }
+  paint();
+}
+
+function wCipher(cipher) {
+  const box = $("widget");
+  box.className = "widget w-cipher";
+  const top = "אבגדהוזחטיכ".split("");
+  const bot = "תשרקצפעסנמל".split("");
+  const enc = el("div", "enc");
+  const cells = [];
+  const mkRow = (arr, cls) => {
+    const r = el("div", "arow " + cls);
+    arr.forEach((ch) => { const c = el("span", "", ch); r.appendChild(c); cells.push(c); });
+    return r;
+  };
+  for (const ch of cipher) {
+    if (ch === " ") { enc.appendChild(el("b", "gap")); continue; }
+    const s = el("button", "eslot", ch);
+    s.type = "button";
+    s.onclick = () => {
+      FX.click();
+      cells.forEach((c) => c.classList.toggle("hl", c.textContent === ch || (top.indexOf(ch) >= 0 && c.textContent === bot[top.indexOf(ch)]) || (bot.indexOf(ch) >= 0 && c.textContent === top[bot.indexOf(ch)])));
+    };
+    enc.appendChild(s);
+  }
+  const tbl = el("div", "atb");
+  tbl.append(mkRow(top, "t"), mkRow(bot, "b"));
+  box.append(enc, tbl);
+  $("answer").placeholder = "הפענוח";
+}
+
+function wDial(n) {
+  const box = $("widget");
+  box.className = "widget w-dial";
+  const d = Array(n).fill(0);
+  const faces = [];
+  const sync = () => { faces.forEach((f, i) => { f.textContent = String(d[i]); }); setAns(d.join("")); };
+  for (let i = 0; i < n; i++) {
+    const col = el("div", "dcol");
+    const up = el("button", "dbtn", "▲");
+    const dn = el("button", "dbtn", "▼");
+    const face = el("div", "dface", "0");
+    up.type = dn.type = "button";
+    up.onclick = () => { d[i] = (d[i] + 1) % 10; FX.click(); face.classList.remove("flip"); void face.offsetWidth; face.classList.add("flip"); sync(); };
+    dn.onclick = () => { d[i] = (d[i] + 9) % 10; FX.click(); face.classList.remove("flip"); void face.offsetWidth; face.classList.add("flip"); sync(); };
+    faces.push(face);
+    col.append(up, face, dn);
+    box.appendChild(col);
+  }
+  sync();
+}
+
+function wJars() {
+  const box = $("widget");
+  box.className = "widget w-jars";
+  let sel = -1;
+  const bs = FX.JARS.map((jr, i) => {
+    const b = el("button", "jar");
+    b.type = "button";
+    b.innerHTML = FX.jarArt(jr) + "<i>" + (i + 1) + "</i>";
+    b.onclick = () => {
+      FX.click();
+      sel = i;
+      bs.forEach((x, j) => x.classList.toggle("sel", j === sel));
+      setAns(String(sel + 1));
+    };
+    box.appendChild(b);
+    return b;
+  });
+  setAns("");
+}
+
+function wJugs(arg) {
+  const [ca, cb] = (arg || "5,3").split(",").map(Number);
+  const box = $("widget");
+  box.className = "widget w-jugs";
+  const st = { a: 0, b: 0, n: 0 };
+  const caps = [ca, cb];
+  const jugs = el("div", "jugs");
+  const mk = (cap, name) => {
+    const w = el("div", "jug");
+    const tank = el("div", "tank");
+    tank.style.height = (cap * 22) + "px";
+    const fill = el("i");
+    tank.appendChild(fill);
+    for (let u = 1; u < cap; u++) { const m = el("u"); m.style.bottom = (u * 22) + "px"; tank.appendChild(m); }
+    const lab = el("b", "", "0/" + cap);
+    w.append(tank, lab, el("span", "", "פך של " + cap));
+    jugs.appendChild(w);
+    return { fill, lab, cap };
+  };
+  const A = mk(ca, "a");
+  const B = mk(cb, "b");
+  const cnt = el("div", "jcount");
+  const paint = () => {
+    A.fill.style.height = (st.a / ca * 100) + "%";
+    B.fill.style.height = (st.b / cb * 100) + "%";
+    A.lab.textContent = st.a + "/" + ca;
+    B.lab.textContent = st.b + "/" + cb;
+    cnt.textContent = "פעולות: " + st.n;
+  };
+  const acts = [
+    ["מלאו את הפך הגדול", () => { st.a = ca; }],
+    ["מלאו את הפך הקטן", () => { st.b = cb; }],
+    ["רוקנו את הגדול", () => { st.a = 0; }],
+    ["רוקנו את הקטן", () => { st.b = 0; }],
+    ["שפכו מהגדול לקטן", () => { const t = Math.min(st.a, cb - st.b); st.a -= t; st.b += t; }],
+    ["שפכו מהקטן לגדול", () => { const t = Math.min(st.b, ca - st.a); st.b -= t; st.a += t; }]
+  ];
+  const grid = el("div", "jacts");
+  acts.forEach(([t, f]) => {
+    const b = el("button", "jbtn", t);
+    b.type = "button";
+    b.onclick = () => { f(); st.n++; FX.tick(); paint(); };
+    grid.appendChild(b);
+  });
+  const rst = el("button", "jbtn ghost", "התחילו מחדש");
+  rst.type = "button";
+  rst.onclick = () => { st.a = st.b = st.n = 0; paint(); };
+  box.append(jugs, cnt, grid, rst);
+  paint();
+  $("answer").placeholder = "מספר הפעולות";
+  $("answer").inputMode = "numeric";
+}
+
+function buildWidget(p) {
+  const w = $("widget");
+  w.textContent = "";
+  w.className = "widget";
+  $("answer").placeholder = "התשובה שלכם";
+  $("answer").inputMode = "text";
+  setAns("");
+  const hideInput = ["סדר", "קוד", "צנצנות"].indexOf(p.kind) >= 0;
+  $("answer").hidden = hideInput;
+  let text = p.text;
+  if (p.kind === "סדר") {
+    const lines = p.text.split("\n");
+    text = lines.filter((l) => !/^[א-ת]\.\s/.test(l)).join("\n").trim();
+    wOrder(lines);
+  } else if (p.kind === "צופן") wCipher(p.arg);
+  else if (p.kind === "קוד") wDial(Math.max(1, Math.min(6, Number(p.arg) || 2)));
+  else if (p.kind === "צנצנות") wJars();
+  else if (p.kind === "כד") wJugs(p.arg);
+  return text;
 }
 
 function renderInv(list) {
@@ -186,22 +345,17 @@ function playCine(total, done) {
   cineOn = true;
   const box = $("cine");
   const scn = $("cineScene");
-  scn.innerHTML = FX.scene(0);
   box.hidden = false;
-  scn.classList.remove("zoom");
-  void scn.offsetWidth;
-  scn.classList.add("zoom");
   const slides = [
-    ["הלילה. בית המדרש.", "הנרות כבו. הדלתות נטרקו מאחוריכם."],
-    ["פך השמן נעלם.", "מישהו הניח אותו במקום נעול, וחתם עליו."],
-    [total + " מנעולים. זמן קצר.", "פצחו את החידות, אספו את האותיות, והחזירו את האור."]
+    [() => FX.templeNight(), "ליל כ״ה בכסלו.", "היוונים נסוגו, אבל בית המקדש נשאר חשוך וטמא."],
+    [() => FX.hall(), "המנורה כבויה.", "כל השמנים שבהיכל טומאו. הפכים שבורים, והמנורה מחכה לאור."],
+    [() => FX.scene(0), "פך אחד נשאר.", total + " מנעולים בדרך אליו, ומי שחתם עליו כבר איננו. הזמן קצר."]
   ];
   let i = 0, timer = null, finished = false;
   function end() {
     if (finished) return;
     finished = true;
     clearTimeout(timer);
-    clearTimeout(qTimer);
     box.hidden = true;
     cineOn = false;
     FX.gong();
@@ -209,9 +363,14 @@ function playCine(total, done) {
   }
   function next() {
     if (finished) return;
-    if (i >= slides.length) { scn.firstChild.classList.add("open"); FX.chime(); timer = setTimeout(end, 1300); return; }
-    const s = slides[i++];
-    $("capH").textContent = s[0];
+    if (i >= slides.length) { scn.firstChild.classList.add("open"); FX.chime(); timer = setTimeout(end, 1500); return; }
+    const sl = slides[i++];
+    scn.classList.remove("zoom");
+    scn.classList.toggle("full", i < slides.length);
+    scn.innerHTML = sl[0]();
+    void scn.offsetWidth;
+    scn.classList.add("zoom");
+    $("capH").textContent = sl[1];
     $("capP").textContent = "";
     const cap = box.querySelector(".ccap");
     cap.classList.remove("in");
@@ -221,10 +380,10 @@ function playCine(total, done) {
     let k = 0;
     (function type() {
       k++;
-      $("capP").textContent = s[1].slice(0, k);
-      if (k < s[1].length && !finished) setTimeout(type, 28);
+      $("capP").textContent = sl[2].slice(0, k);
+      if (k < sl[2].length && !finished) setTimeout(type, 26);
     })();
-    timer = setTimeout(next, 3600);
+    timer = setTimeout(next, 4800);
   }
   $("cineSkip").onclick = end;
   next();
@@ -345,12 +504,10 @@ function render(s) {
   document.documentElement.style.setProperty("--s", String(Math.min(1, ((s.solved ? s.step : s.step - 1)) / Math.max(1, s.total_steps))));
   $("lockno").textContent = "מנעול " + s.step + " מתוך " + s.total_steps;
   const pq = parseQ(s.question);
-  buildPad("text");
   if (qStep !== s.step) {
     qStep = s.step;
-    typeInto($("question"), pq.text);
+    typeInto($("question"), buildWidget(pq));
   }
-  $("answerrow").classList.toggle("tab", pq.mode !== "text");
   $("solvedbox").hidden = !s.solved;
   $("answerrow").hidden = s.solved;
   if (s.solved) $("lock").classList.add("open");
@@ -423,7 +580,7 @@ function popPoints(n) {
 async function submit() {
   if (sending || waitUntil > Date.now()) return;
   const val = $("answer").value.trim();
-  if (!val) { msg("כתבו תשובה", "bad"); return; }
+  if (!val) { msg("השלימו את התשובה", "bad"); return; }
   sending = true;
   const { data, error } = await sb.rpc("escape_check_answer", { p_game: gameId, p_answer: val });
   sending = false;
@@ -502,7 +659,6 @@ function leave() {
   $("doneClues").textContent = "";
   qStep = -1;
   sawPlaying = false;
-  padMode = "";
   showJoin();
 }
 document.querySelectorAll(".leave").forEach((b) => { b.onclick = leave; });
@@ -522,6 +678,8 @@ setInterval(() => {
     $("ringwrap").classList.toggle("low", left <= 60);
     $("dark").classList.toggle("danger", left <= 60 && left > 0);
     if (left <= 10 && left > 0 && left !== lastTick) { lastTick = left; FX.tick(); }
+    const urgent = left <= 60;
+    if (urgent !== ambUrgent || !ambOn) { ambUrgent = urgent; ambOn = true; FX.ambient(true, urgent); }
   }
 }, 250);
 setInterval(poll, 3000);
@@ -532,7 +690,7 @@ muteBtn.onclick = () => {
   FX.sound = !FX.sound;
   try { localStorage.setItem("escape_sound", FX.sound ? "1" : "0"); } catch (e) {}
   paintMute();
-  if (FX.sound) FX.click();
+  if (!FX.sound) { ambOn = false; FX.ambient(false); } else FX.click();
 };
 paintMute();
 document.querySelectorAll(".guide").forEach((g) => { g.innerHTML = FX.guide(); });

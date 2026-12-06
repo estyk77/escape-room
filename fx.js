@@ -246,6 +246,135 @@
       '<circle cx="16" cy="60" r="4" fill="#ff6b2c" opacity=".45"/><circle cx="44" cy="60" r="4" fill="#ff6b2c" opacity=".45"/>' +
       '<rect x="22" y="76" width="16" height="8" rx="2" fill="#f4ead2"/></svg>';
   }
-  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, guide: guide, kindFor: kindFor, click: click, wrong: wrong, creak: creak, tick: tick };
+  /* ---- cinematic art (original drawings, no people) ---- */
+  function stars(n, h, seed) {
+    let s = "", r = seed || 5;
+    for (let i = 0; i < n; i++) {
+      r = (r * 9301 + 49297) % 233280;
+      const x = (r / 233280) * 400;
+      r = (r * 9301 + 49297) % 233280;
+      const y = (r / 233280) * h;
+      s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (i % 4 ? 0.7 : 1.3) + '" fill="#fff" opacity="' + (0.3 + (i % 5) * 0.12).toFixed(2) + '"/>';
+    }
+    return s;
+  }
+  function torch(x, y) {
+    return '<g transform="translate(' + x + " " + y + ')"><rect x="-2" y="0" width="4" height="24" fill="#3a2a1a"/>' +
+      '<circle cy="-12" r="26" fill="#ff9a30" opacity=".22" class="halo"/>' +
+      '<path class="fl" d="M0-2C7-8 4-18 0-26C-4-18-7-8 0-2Z" fill="#ffc861"/></g>';
+  }
+  function templeNight() {
+    const id = ++mid;
+    let s = '<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" class="art"><defs>' +
+      '<linearGradient id="ns' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060919"/><stop offset=".55" stop-color="#1b1a3e"/><stop offset="1" stop-color="#3b2a40"/></linearGradient>' +
+      '<radialGradient id="mg' + id + '"><stop offset="0" stop-color="#fff6d8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="sn' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6d3a4"/><stop offset="1" stop-color="#8a7552"/></linearGradient>' +
+      '<linearGradient id="gd' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6a3"/><stop offset="1" stop-color="#b8741c"/></linearGradient></defs>' +
+      '<rect width="400" height="700" fill="url(#ns' + id + ')"/>' + stars(70, 330, 11) +
+      '<circle cx="312" cy="112" r="70" fill="url(#mg' + id + ')"/><circle cx="312" cy="112" r="22" fill="#fff6d8"/>' +
+      '<path d="M0 470C60 430 130 445 190 420C250 395 330 430 400 410V700H0Z" fill="#171330"/>' +
+      '<path d="M0 560C80 520 200 530 400 500V700H0Z" fill="#221a38"/>';
+    for (let i = 0; i < 7; i++) {
+      s += '<rect x="' + (126 + i * 24) + '" y="368" width="10" height="128" fill="url(#sn' + id + ')"/><rect x="' + (123 + i * 24) + '" y="362" width="16" height="9" fill="#cdb98a"/>';
+    }
+    s += '<rect x="108" y="352" width="184" height="14" fill="#bda877"/><path d="M96 352H304L200 300Z" fill="url(#gd' + id + ')" stroke="#6b3d0c" stroke-width="2"/>' +
+      '<rect x="184" y="404" width="32" height="92" fill="#0d0a1c"/><path d="M184 404a16 16 0 0 1 32 0" fill="#0d0a1c"/>' +
+      '<rect x="168" y="316" width="64" height="38" fill="url(#sn' + id + ')"/><rect x="186" y="330" width="28" height="24" fill="#0d0a1c"/>' +
+      '<circle class="halo" cx="200" cy="440" r="70" fill="#ffb43c" opacity=".16"/>' +
+      '<path d="M40 496H360V520H40Z" fill="#b6a273"/><path d="M20 520H380V548H20Z" fill="#9a8860"/><path d="M0 548H400V576H0Z" fill="#7a6a4a"/>' +
+      '<path d="M0 576H400V700H0Z" fill="#2a2038"/>';
+    for (let i = 0; i < 9; i++) s += '<path d="M' + (20 + i * 44) + ' 576v-18h18v18" fill="#3a2d46"/>';
+    s += torch(110, 470) + torch(290, 470);
+    return s + "</svg>";
+  }
+
+  function jarArt(j) {
+    const c = j.c;
+    return '<svg viewBox="0 0 80 100" aria-hidden="true"><ellipse cx="40" cy="95" rx="24" ry="4" fill="#000" opacity=".4"/>' +
+      (j.h >= 1 ? '<path d="M58 28C74 28 74 52 60 56" stroke="' + c + '" stroke-width="5" fill="none" stroke-linecap="round"/>' : "") +
+      (j.h >= 2 ? '<path d="M22 28C6 28 6 52 20 56" stroke="' + c + '" stroke-width="5" fill="none" stroke-linecap="round"/>' : "") +
+      '<path d="M30 13h20v7C66 26 68 46 64 66C60 84 52 92 40 92S20 84 16 66C12 46 14 26 30 20Z" fill="' + c + '"/>' +
+      '<path d="M24 32C19 46 19 64 25 80" stroke="#fff" stroke-opacity=".25" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M18 70C30 76 50 76 62 70" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none"/>' +
+      '<rect x="27" y="8" width="26" height="7" rx="3" fill="#5a3a26"/>' +
+      (j.s ? '<circle cx="40" cy="48" r="10" fill="#b8321f" stroke="#6b150c" stroke-width="1.5"/><circle cx="40" cy="48" r="6" fill="none" stroke="#ff9f86" stroke-width="1"/><circle cx="40" cy="48" r="1.8" fill="#ff9f86"/>' : "") +
+      (j.cr ? '<path d="M52 26l-6 11 6 6-8 12 4 9" stroke="#1f0f07" stroke-width="2.2" fill="none" stroke-linejoin="round"/>' : "") +
+      "</svg>";
+  }
+  const JARS = [
+    { c: "#b8693d", s: 1, h: 2, cr: 0 }, { c: "#4a3322", s: 0, h: 2, cr: 0 }, { c: "#d8bd8a", s: 0, h: 1, cr: 0 },
+    { c: "#d8bd8a", s: 0, h: 2, cr: 1 }, { c: "#b8693d", s: 1, h: 2, cr: 1 }, { c: "#4a3322", s: 1, h: 1, cr: 0 },
+    { c: "#4a3322", s: 1, h: 2, cr: 0 }, { c: "#b8693d", s: 0, h: 1, cr: 1 }, { c: "#d8bd8a", s: 1, h: 2, cr: 0 }
+  ];
+
+  function hall() {
+    const id = ++mid;
+    let s = '<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" class="art"><defs>' +
+      '<linearGradient id="hw' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1530"/><stop offset="1" stop-color="#0b0816"/></linearGradient>' +
+      '<linearGradient id="bm' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd8ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="pl' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2540"/><stop offset=".5" stop-color="#4a4268"/><stop offset="1" stop-color="#241f38"/></linearGradient></defs>' +
+      '<rect width="400" height="700" fill="url(#hw' + id + ')"/>' +
+      '<path d="M150 0L250 0L330 640L70 640Z" fill="url(#bm' + id + ')" opacity=".7"/>';
+    [40, 330].forEach(function (x) { s += '<rect x="' + x + '" y="60" width="34" height="520" fill="url(#pl' + id + ')"/><rect x="' + (x - 6) + '" y="50" width="46" height="14" fill="#3a3558"/><rect x="' + (x - 6) + '" y="572" width="46" height="14" fill="#3a3558"/>'; });
+    s += '<path d="M74 60Q200 -40 330 60" fill="none" stroke="#3a3558" stroke-width="10"/>' +
+      '<rect y="586" width="400" height="114" fill="#0d0a1a"/><path d="M0 586H400" stroke="#3a3558" stroke-width="3"/>' +
+      '<ellipse cx="200" cy="560" rx="150" ry="14" fill="#fff" opacity=".05"/>';
+    const men = menorah(0, {}).replace('<svg viewBox="0 0 200 150" class="men"', '<svg x="70" y="330" width="260" height="195" viewBox="0 0 200 150" class="men"');
+    s += men;
+    [[96, 580, 16, 20], [300, 590, 14, 18], [220, 600, 10, 14], [150, 612, 12, 12]].forEach(function (b) {
+      s += '<path d="M' + b[0] + " " + b[1] + "l" + b[2] + " -" + b[3] + "l" + b[2] + " " + (b[3] - 4) + "l-" + (b[2] - 2) + " " + (b[3] - 2) + 'z" fill="#6a4a2a" stroke="#2a1608" stroke-width="1.5"/>';
+    });
+    s += '<ellipse cx="260" cy="606" rx="30" ry="5" fill="#2a1a0a" opacity=".5"/><ellipse class="halo" cx="200" cy="420" rx="120" ry="90" fill="#ffb43c" opacity=".05"/>';
+    return s + "</svg>";
+  }
+
+  /* quiet ambience: low drone plus a slow pulse that speeds up when time is short */
+  const AMB = { on: false, nodes: null, timer: null, rate: 1 };
+  function ambient(on, urgent) {
+    const a = ac();
+    if (!a) return;
+    if (on && FX.sound) {
+      if (!AMB.nodes) {
+        const g = a.createGain();
+        g.gain.value = 0;
+        g.gain.linearRampToValueAtTime(0.05, a.currentTime + 2);
+        const lp = a.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 260;
+        lp.connect(g).connect(a.destination);
+        const os = [55, 82.4, 110.3].map(function (f, i) {
+          const o = a.createOscillator();
+          o.type = i === 2 ? "sine" : "triangle";
+          o.frequency.value = f;
+          o.detune.value = i * 4;
+          o.connect(lp);
+          o.start();
+          return o;
+        });
+        const lfo = a.createOscillator(), lg = a.createGain();
+        lfo.frequency.value = 0.12;
+        lg.gain.value = 60;
+        lfo.connect(lg).connect(lp.frequency);
+        lfo.start();
+        AMB.nodes = { g: g, os: os, lfo: lfo };
+      }
+      AMB.rate = urgent ? 0.55 : 1.6;
+      clearInterval(AMB.timer);
+      AMB.timer = setInterval(function () { if (FX.sound) { tone(58, 0.35, "sine", urgent ? 0.14 : 0.07); tone(52, 0.4, "sine", urgent ? 0.1 : 0.05, 0.18); } }, AMB.rate * 1000);
+      AMB.on = true;
+    } else if (AMB.nodes) {
+      clearInterval(AMB.timer);
+      const n = AMB.nodes;
+      AMB.nodes = null;
+      AMB.on = false;
+      try {
+        n.g.gain.cancelScheduledValues(a.currentTime);
+        n.g.gain.linearRampToValueAtTime(0, a.currentTime + 0.6);
+        setTimeout(function () { n.os.forEach(function (o) { try { o.stop(); } catch (e) {} }); try { n.lfo.stop(); } catch (e) {} }, 800);
+      } catch (e) {}
+    }
+  }
+
+  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, templeNight: templeNight, hall: hall, jarArt: jarArt, JARS: JARS, ambient: ambient, guide: guide, kindFor: kindFor, click: click, wrong: wrong, creak: creak, tick: tick };
   window.FX = FX;
 })();
