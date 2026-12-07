@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="world"><i class="w-night"></i><i class="w-dawn"></i><i class="w-sun"></i><i class="w-beam"></i></div>
+<div id="world"><i class="w-night"></i><i class="w-dawn"></i><i class="w-sun"></i><i class="w-beam"></i><i class="w-tl"></i><i class="w-tr"></i><i class="w-bars l"></i><i class="w-bars r"></i></div>
 <canvas id="fx"></canvas>
 <div id="dark" hidden></div>
 <div id="flash" class="flash"></div>
@@ -135,9 +135,9 @@
   <div class="et"><small id="entryN"></small><h1 id="entryT"></h1><p id="entryS"></p></div>
 </div>
 <div id="gate" class="gate" hidden>
-  <i class="dl"></i><i class="dr"></i>
+  <div id="gateSvg" class="gsvg"></div>
+  <div class="gt"><span id="gateK"></span><b id="gateN"></b></div>
   <div class="gc">
-    <div id="gateK" class="k"></div>
     <div id="gateL" class="tile big"></div>
     <p id="gateT"></p>
   </div>

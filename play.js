@@ -56,13 +56,13 @@ document.addEventListener("pointermove", (e) => {
   d.style.setProperty("--y", e.clientY + "px");
 });
 const ROOMS = [
-  ["בית המדרש", "הנרות כבו, והארון הזה נעול. כדי לקבל את המפתח צריך לסדר את מה שקרה כאן."],
-  ["קיר החקוקים", "מישהו חרט כאן שם בצופן עתיק. מי חתם על הפך?"],
-  ["חדר הנרות", "על הקיר נשארו סימני שרפה של נרות. כמה נרות דלקו בחג?"],
+  ["תא הכלא", "אתם כלואים בתא קר במבצר היווני. המנעול מחכה למי שיסדר את מה שקרה כאן."],
+  ["מסדרון התאים", "מישהו חרט כאן שם בצופן עתיק. מי חתם על הפך?"],
+  ["ארכיון המבצר", "על קירות הארכיון נשארו סימני שרפה של נרות. כמה נרות דלקו בחג?"],
   ["חדר הזיכרונות", "משהו מהמשפחה נשמר כאן. הסרט משאיר רמז."],
-  ["מחסן הפכים", "עשרות פכים עומדים כאן, ורק אחד נושא את החותם."],
+  ["מחסן החרמות", "עשרות פכים מוחרמים עומדים כאן, ורק אחד נושא את החותם."],
   ["גלריית התמונות", "תמונות מכל השנים. כל תמונה מחכה לשנה שלה."],
-  ["שער ההיכל", "השער האחרון. עוד רגע והמנורה תידלק."]
+  ["השער האחרון", "הדלת האחרונה במבצר. מעבר לה הדרך פתוחה לבית המקדש."]
 ];
 const WRONG_LINES = ["הנר מהבהב. זה לא זה!", "שמש מנענע בראש. נסו שוב", "המנעול לא זז. בדקו שוב", "חריקה מהקיר. לא נכון!", "בום! הפך מתגלגל. לא זה", "הארון רועד ולא נפתח", "אבק נופל מהתקרה. טעות!"];
 const RIGHT_LINES = ["נכון! המנעול נפתח!", "יפה! הנרות דולקים!", "בול! הדלת זזה!", "פצחתם את זה!", "וואו, חותם נשבר!"];
@@ -611,18 +611,25 @@ function renderClues(list, target) {
   }
 }
 
-function openGate(kicker, letter, text) {
+let gateRun = 0;
+function openGate(kicker, letter, text, roomName) {
   const g = $("gate");
+  const my = ++gateRun;
+  $("gateSvg").innerHTML = FX.passage();
   $("gateK").textContent = kicker;
+  $("gateN").textContent = roomName || "";
   $("gateL").textContent = letter || "";
   $("gateL").hidden = !letter;
   $("gateT").textContent = text || "";
   g.hidden = true;
   void g.offsetWidth;
   g.hidden = false;
-  FX.creak();
-  setTimeout(() => FX.burst(90), 900);
-  setTimeout(() => { g.hidden = true; }, 2850);
+  FX.rattle(0.25);
+  setTimeout(() => { FX.clank && FX.clank(); FX.crash(0); }, 600);
+  setTimeout(() => { FX.creak(); FX.rumble(1.2); }, 1250);
+  setTimeout(() => { FX.chime(); FX.burst(110); }, 1900);
+  setTimeout(() => { FX.boom(); }, 2800);
+  setTimeout(() => { if (my === gateRun) g.hidden = true; }, 3900);
 }
 let cineOn = false;
 function playCine(total, done) {
@@ -632,9 +639,9 @@ function playCine(total, done) {
   const scn = $("cineScene");
   box.hidden = false;
   const slides = [
-    [() => FX.templeNight(), "ליל כ״ה בכסלו.", "היוונים נסוגו, אבל בית המקדש נשאר חשוך וטמא."],
-    [() => FX.hall(), "המנורה כבויה.", "כל השמנים שבהיכל טומאו. הפכים שבורים, והמנורה מחכה לאור."],
-    [() => FX.scene(0), "פך אחד נשאר.", total + " מנעולים בדרך אליו, ומי שחתם עליו כבר איננו. הזמן קצר."]
+    [() => FX.templeNight(), "ליל כ״ה בכסלו.", "היוונים נסוגו, אבל בית המקדש נשאר חשוך וטמא. כל השמנים בו טומאו."],
+    [() => FX.fortress(), "מבצר החקרא.", "מעל המקדש עומד מבצר יווני. בעומק המבצר שמור פך אחד של שמן טהור, חתום בחותמו של כהן גדול."],
+    [() => FX.scene(0), "אתם בפנים.", total + " דלתות נעולות בדרך אל הפך. עם עלות השחר יתחלף המשמר, והזמן קצר."]
   ];
   let i = 0, timer = null, finished = false;
   function end() {
@@ -675,7 +682,8 @@ function playCine(total, done) {
 }
 function showGate(prevStep, s) {
   const c = (s.clues || []).find((x) => x.step === prevStep);
-  openGate("המנעול נפתח", c && c.clue, c && c.clue ? "האות שנאספה. שמרו אותה למנעול האחרון" : "ממשיכים לחדר הבא");
+  const nr = ROOMS[(s.step - 1) % ROOMS.length];
+  openGate("דלת " + prevStep + " נפתחה", c && c.clue, c && c.clue ? "האות שנאספה. שמרו אותה למנעול האחרון" : "ממשיכים לחדר הבא", nr[0]);
 }
 
 function resetStep() {
