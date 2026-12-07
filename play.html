@@ -14,6 +14,7 @@
 <div id="world"><i class="w-night"></i><i class="w-dawn"></i><i class="w-sun"></i><i class="w-beam"></i></div>
 <canvas id="fx"></canvas>
 <div id="dark" hidden></div>
+<div id="flash" class="flash"></div>
 <button id="mute" class="mute" aria-label="צלילים">🔊</button>
 <div class="app">
 
@@ -138,6 +139,20 @@
     <div id="gateK" class="k"></div>
     <div id="gateL" class="tile big"></div>
     <p id="gateT"></p>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div id="modalBg" class="mbg"></div>
+  <div class="mbox">
+    <div id="modalI" class="mi2">🕯️</div>
+    <h3 id="modalT"></h3>
+    <p id="modalP"></p>
+    <div id="modalC" class="mcost" hidden></div>
+    <div class="mbtns">
+      <button id="modalNo" class="btn ghost" type="button"></button>
+      <button id="modalYes" class="btn" type="button"></button>
+    </div>
   </div>
 </div>
 

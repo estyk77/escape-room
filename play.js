@@ -38,6 +38,7 @@ let sceneStep = -1;
 let lastTick = -1;
 let qStep = -1;
 let qTimer = null;
+let pendingQ = null;
 let sawPlaying = false;
 let ambUrgent = false;
 let ambOn = false;
@@ -63,7 +64,8 @@ const ROOMS = [
   ["גלריית התמונות", "תמונות מכל השנים. כל תמונה מחכה לשנה שלה."],
   ["שער ההיכל", "השער האחרון. עוד רגע והמנורה תידלק."]
 ];
-const WRONG_LINES = ["הנר מהבהב. זה לא זה.", "שמש מנענע בראש. נסו שוב.", "המנעול לא זז. בדקו שוב.", "קול חריקה מהקיר. לא נכון."];
+const WRONG_LINES = ["הנר מהבהב. זה לא זה!", "שמש מנענע בראש. נסו שוב", "המנעול לא זז. בדקו שוב", "חריקה מהקיר. לא נכון!", "בום! הפך מתגלגל. לא זה", "הארון רועד ולא נפתח", "אבק נופל מהתקרה. טעות!"];
+const RIGHT_LINES = ["נכון! המנעול נפתח!", "יפה! הנרות דולקים!", "בול! הדלת זזה!", "פצחתם את זה!", "וואו, חותם נשבר!"];
 function setRoom(s) {
   const r = ROOMS[(s.step - 1) % ROOMS.length];
   const cap = $("roomcap");
@@ -79,9 +81,11 @@ function setRoom(s) {
 let entryRun = 0;
 function enterRoom(s) {
   const my = ++entryRun;
+  document.body.classList.add("entering");
+  setTimeout(() => { if (my === entryRun) revealRoom(s); }, 14000);
   setTimeout(function wait() {
     if (my !== entryRun) return;
-    if (!$("gate").hidden || cineOn) { setTimeout(wait, 200); return; }
+    if (!$("gate").hidden || cineOn) { setTimeout(wait, 100); return; }
     const e = $("entry");
     const r = ROOMS[(s.step - 1) % ROOMS.length];
     $("entryN").textContent = "חדר " + s.step + " מתוך " + s.total_steps;
@@ -136,14 +140,29 @@ function enterRoom(s) {
     FX.ignite(2.0);
     setTimeout(() => { FX.boom(); shake(500); }, 2000);
     setTimeout(() => FX.reveal(), 2500);
+    setTimeout(() => { if (my === entryRun) revealRoom(s); }, 2900);
     setTimeout(() => { if (my === entryRun) e.hidden = true; }, 3900);
-  }, 700);
+  }, 30);
+}
+function revealRoom(s) {
+  if (!document.body.classList.contains("entering")) return;
+  document.body.classList.remove("entering");
+  const c = $("card");
+  c.classList.remove("slam");
+  void c.offsetWidth;
+  c.classList.add("slam");
+  setTimeout(() => c.classList.remove("slam"), 1000);
+  setRoom(s);
+  FX.boom();
+  spray($("card"), ["✨", "🕯️", "🔥", "⭐"], 14, 1.1);
+  if (pendingQ !== null) { typeInto($("question"), pendingQ); pendingQ = null; }
 }
 function setScene(s) {
   if (sceneStep !== s.step) {
     sceneStep = s.step;
     $("scenebox").innerHTML = FX.scene(FX.kindFor(s.step, s.total_steps), s.step - 1);
-    setRoom(s);
+    $("roomcap").firstChild.textContent = "";
+    $("roomcap").lastChild.textContent = "";
     enterRoom(s);
   }
   $("scenebox").firstChild.classList.toggle("open", !!s.solved);
@@ -151,10 +170,68 @@ function setScene(s) {
 function fmt(sec) {
   return String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
 }
-function msg(text, cls) {
+function msg(text, cls, sub) {
   const m = $("msg");
-  m.textContent = text;
+  m.textContent = "";
   m.className = "msg " + (cls || "");
+  if (!text) return;
+  m.append(el("span", "mi"), el("b", "", text));
+  if (sub) m.append(el("small", "", sub));
+  void m.offsetWidth;
+  m.classList.add("pop");
+  if (cls === "bad") spray(m, ["💥", "✖", "💨"], 7, 0.7);
+}
+function spray(host, chars, n, power) {
+  const r = host.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < n; i++) {
+    const p = el("i", "spk", chars[i % chars.length]);
+    const a = Math.random() * Math.PI * 2;
+    const d = (90 + Math.random() * 240) * (power || 1);
+    p.style.left = cx + "px";
+    p.style.top = cy + "px";
+    p.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px");
+    p.style.setProperty("--dy", Math.round(Math.sin(a) * d - 90) + "px");
+    p.style.setProperty("--rot", Math.round(Math.random() * 720 - 360) + "deg");
+    p.style.fontSize = Math.round(16 + Math.random() * 28) + "px";
+    p.style.animationDelay = (Math.random() * 0.15).toFixed(2) + "s";
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1800);
+  }
+}
+function flash(kind) {
+  const f = $("flash");
+  f.className = "flash";
+  void f.offsetWidth;
+  f.className = "flash " + kind;
+}
+function ask(o) {
+  return new Promise((res) => {
+    $("modalI").textContent = o.icon || "🕯️";
+    $("modalT").textContent = o.title;
+    $("modalP").textContent = o.text || "";
+    $("modalC").textContent = o.cost || "";
+    $("modalC").hidden = !o.cost;
+    $("modalYes").textContent = o.yes;
+    $("modalNo").textContent = o.no;
+    const m = $("modal");
+    m.classList.remove("out");
+    m.hidden = true;
+    void m.offsetWidth;
+    m.hidden = false;
+    FX.creak();
+    const key = (e) => { if (e.key === "Escape") done(false); };
+    const done = (v) => {
+      document.removeEventListener("keydown", key);
+      m.classList.add("out");
+      setTimeout(() => { m.hidden = true; m.classList.remove("out"); }, 220);
+      res(v);
+    };
+    document.addEventListener("keydown", key);
+    $("modalYes").onclick = () => { FX.click(); done(true); };
+    $("modalNo").onclick = () => { FX.click(); done(false); };
+    $("modalBg").onclick = () => done(false);
+  });
 }
 function scaled(lit, total) {
   return Math.round((lit / Math.max(1, total)) * 9);
@@ -230,7 +307,7 @@ function wOrder(lines, key) {
       if (i >= 0) { FX.click(); seq.splice(i); msg("", ""); paint(); return; }
       if (key && key[seq.length] !== k) {
         FX.wrong();
-        msg("טעות. זה לא האירוע הבא", "bad");
+        msg("טעות!", "bad", "זה לא האירוע הבא");
         b.classList.remove("shake");
         void b.offsetWidth;
         b.classList.add("shake");
@@ -407,7 +484,7 @@ function wMatch(arg) {
       if (sel < 0 || pick.indexOf(k) >= 0) { FX.wrong(); return; }
       if (key && key[sel] !== String(k + 1)) {
         FX.wrong();
-        msg("טעות. השנה הזו לא שייכת לתמונה הזו", "bad");
+        msg("טעות!", "bad", "השנה הזו לא שייכת לתמונה הזו");
         pb[sel].b.classList.remove("shake");
         void pb[sel].b.offsetWidth;
         pb[sel].b.classList.add("shake");
@@ -701,7 +778,10 @@ function render(s) {
   const pq = parseQ(s.question);
   if (qStep !== s.step) {
     qStep = s.step;
-    typeInto($("question"), buildWidget(pq));
+    const qt = buildWidget(pq);
+    $("question").textContent = "";
+    if (document.body.classList.contains("entering")) pendingQ = qt;
+    else typeInto($("question"), qt);
   }
   $("solvedbox").hidden = !s.solved;
   $("answerrow").hidden = s.solved;
@@ -724,8 +804,8 @@ function render(s) {
   const b2 = $("hint2btn");
   b1.hidden = s.solved || !!s.hint1;
   b2.hidden = s.solved || !!s.hint2;
-  b1.textContent = s.hint1_free ? "רמז ראשון (חינם, בדקה האחרונה)" : "רמז ראשון (פחות 20)";
-  b2.textContent = "רמז שני (פחות 30)";
+  b1.textContent = s.hint1_free ? "💡 רמז ראשון (חינם, בדקה האחרונה!)" : "💡 רמז ראשון (פחות 20)";
+  b2.textContent = "🔮 רמז שני (פחות 30)";
 
   renderInv(s.clues);
 }
@@ -777,23 +857,33 @@ function popPoints(n) {
 async function submit() {
   if (sending || waitUntil > Date.now()) return;
   const val = $("answer").value.trim();
-  if (!val) { msg("השלימו את התשובה", "bad"); return; }
+  if (!val) { msg("רגע!", "bad", "השלימו את התשובה קודם"); return; }
   sending = true;
   const { data, error } = await sb.rpc("escape_check_answer", { p_game: gameId, p_answer: val });
   sending = false;
-  if (error) { msg(errText(error), "bad"); return; }
+  if (error) { msg("אופס!", "bad", errText(error)); return; }
   switch (data.result) {
     case "correct":
-      msg("נכון! קיבלתם " + data.points + " נקודות", "good");
+      msg(RIGHT_LINES[Math.floor(Math.random() * RIGHT_LINES.length)], "good", "קיבלתם " + data.points + " נקודות");
       $("answer").value = "";
       $("lock").classList.add("open");
       $("scenebox").firstChild.classList.add("open");
       popPoints(data.points);
       FX.chime();
-      FX.burst(120);
+      FX.burst(160);
+      FX.jingle(0.1);
+      flash("gold");
+      spray($("msg"), ["✨", "🕯️", "🔥", "⭐", "💛"], 26, 1.5);
+      {
+        const app = document.querySelector(".app");
+        app.classList.remove("cheer");
+        void app.offsetWidth;
+        app.classList.add("cheer");
+        setTimeout(() => app.classList.remove("cheer"), 800);
+      }
       break;
     case "wrong": {
-      msg(WRONG_LINES[Math.floor(Math.random() * WRONG_LINES.length)] + " יורדות 10 נקודות. ממתינים 5 שניות", "bad");
+      msg(WRONG_LINES[Math.floor(Math.random() * WRONG_LINES.length)], "bad", "פחות 10 נקודות, ועוד 5 שניות המתנה");
       const sb2 = $("scenebox");
       sb2.classList.remove("flash");
       void sb2.offsetWidth;
@@ -803,16 +893,34 @@ async function submit() {
       card.classList.remove("shake");
       void card.offsetWidth;
       card.classList.add("shake");
+      flash("red");
+      FX.crash(0.02);
+      spray($("msg"), ["💥", "✖", "🔥", "💨", "⚡"], 18, 1.3);
+      {
+        const app = document.querySelector(".app");
+        app.classList.remove("quake");
+        void app.offsetWidth;
+        app.classList.add("quake");
+        setTimeout(() => app.classList.remove("quake"), 900);
+        const lk = $("lock");
+        lk.classList.remove("jam");
+        void lk.offsetWidth;
+        lk.classList.add("jam");
+        const an = $("answer");
+        an.classList.remove("shake");
+        void an.offsetWidth;
+        an.classList.add("shake");
+      }
       startWait(5);
       break;
     }
     case "wait":
-      msg("המתינו עוד " + data.wait_seconds + " שניות", "bad");
+      msg("לאט לאט!", "bad", "המתינו עוד " + data.wait_seconds + " שניות");
       startWait(data.wait_seconds);
       break;
-    case "time_up": msg("הזמן לחידה נגמר", "bad"); break;
-    case "already_solved": msg("כבר פתרתם את החידה", "bad"); break;
-    case "not_started": msg("המשחק עוד לא התחיל", "bad"); break;
+    case "time_up": msg("הזמן נגמר!", "bad", "הנרות כבו בחדר הזה"); break;
+    case "already_solved": msg("כבר פתרתם", "good", "ממתינים לשאר הזוגות"); break;
+    case "not_started": msg("רגע...", "bad", "המשחק עוד לא התחיל"); break;
   }
   await poll();
 }
@@ -821,10 +929,24 @@ async function getHint(n) {
   if (!state) return;
   const free = n === 1 && state.hint1_free;
   const cost = n === 1 ? 20 : 30;
-  if (!free && !window.confirm("לפתוח רמז? יורדות " + cost + " נקודות מהחידה")) return;
+  if (!free) {
+    const ok = await ask({
+      icon: n === 1 ? "🕯️" : "🔮",
+      title: n === 1 ? "שמש רוצה ללחוש לכם רמז" : "הרמז השני, הגדול",
+      text: "רמז עוזר, אבל הוא יורד מהניקוד של החדר הזה. בטוחים?",
+      cost: "פחות " + cost + " נקודות",
+      yes: "כן, תלחש לי",
+      no: "לא, נסתדר לבד"
+    });
+    if (!ok) return;
+  }
   const { error } = await sb.rpc("escape_get_hint", { p_game: gameId, p_n: n });
-  if (error) { msg(errText(error), "bad"); return; }
+  if (error) { msg("אופס!", "bad", errText(error)); return; }
+  FX.creak();
+  FX.chime();
+  flash("gold");
   await poll();
+  spray($("hint" + n + "text"), ["🕯️", "✨", "💡", "🔥"], 16, 1.1);
 }
 
 async function join() {
@@ -863,7 +985,10 @@ function leave() {
   showJoin();
 }
 document.querySelectorAll(".leave").forEach((b) => { b.onclick = leave; });
-$("leavePlay").onclick = () => { if (window.confirm("לצאת מהמשחק? אפשר להיכנס שוב עם הקוד ושם הזוג")) leave(); };
+$("leavePlay").onclick = async () => {
+  const ok = await ask({ icon: "🚪", title: "לצאת מהחדר?", text: "אפשר להיכנס שוב עם הקוד ושם הזוג. הזמן ממשיך לרוץ.", yes: "כן, לצאת", no: "נשארים" });
+  if (ok) leave();
+};
 $("joinbtn").onclick = () => { FX.click(); join(); };
 $("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
 $("send").onclick = () => { FX.click(); submit(); };
