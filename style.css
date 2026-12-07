@@ -477,3 +477,34 @@ body::before { display: none; }
 .roomcap span { display: block; font-size: 14px; line-height: 1.4; color: #e8dcc0; min-height: 20px; }
 .scenebox.flash { animation: sflash 0.5s; }
 @keyframes sflash { 0% { box-shadow: inset 0 0 0 0 rgba(200, 30, 20, 0); } 30% { box-shadow: inset 0 0 60px 10px rgba(200, 30, 20, 0.7); transform: translateX(-6px); } 60% { transform: translateX(6px); } 100% { box-shadow: inset 0 0 0 0 rgba(200, 30, 20, 0); transform: none; } }
+
+/* ---- desktop layout ---- */
+@media (min-width: 960px) {
+  body.pcplay .app { max-width: 1280px; padding-inline: 28px; }
+  body.pcdone .app { max-width: 920px; }
+  body.pcplay #play {
+    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr); column-gap: 28px; align-items: start;
+    grid-template-areas: "hud hud" "inv inv" "scene card" "cap card" "fill card" "leave leave"; grid-template-rows: auto auto auto auto 1fr auto;
+  }
+  body.pcplay #play .hud { grid-area: hud; }
+  body.pcplay #play .hud .men { max-width: 130px; }
+  body.pcplay #play #inv { grid-area: inv; }
+  body.pcplay #play #scenebox { grid-area: scene; margin: 0; border-radius: 22px; border: 1px solid var(--line); }
+  body.pcplay #play #roomcap { grid-area: cap; margin: 10px 0 0; padding: 14px 18px; }
+  body.pcplay #play #roomcap b { font-size: 20px; }
+  body.pcplay #play #roomcap span { font-size: 17px; }
+  body.pcplay #play #card { grid-area: card; margin: 0; padding-inline: 26px; font-size: 18px; }
+  body.pcplay #play #leavePlay { grid-area: leave; justify-self: center; margin-top: 18px; }
+  body.pcplay .hud .team { font-size: 28px; }
+  body.pcplay .ring { transform: scale(1.25); }
+  body.pcplay .w-jars { grid-template-columns: repeat(3, 1fr); max-width: 400px; margin-inline: auto; }
+  body.pcplay .w-jars .jar svg { max-height: 120px; }
+  body.pcplay .ocard { min-height: 58px; font-size: 18px; }
+  body.pcplay .mph { aspect-ratio: 4 / 3; }
+  body.pcplay .w-video video { max-height: 320px; }
+  body.pcdone .scenebox.stage { margin-inline: 0; border-radius: 22px; }
+}
+@media (min-width: 1500px) {
+  body.pcplay #play { column-gap: 40px; }
+  body.pcplay .app { max-width: 1440px; }
+}

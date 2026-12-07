@@ -45,6 +45,8 @@ let ambOn = false;
 function show(id) {
   if (id !== "play" && ambOn) { ambOn = false; FX.ambient(false); }
   for (const x of ["join", "wait", "play", "done"]) $(x).hidden = x !== id;
+  document.body.classList.toggle("pcplay", id === "play");
+  document.body.classList.toggle("pcdone", id === "done" || id === "wait");
   $("dark").hidden = !(id === "play" || id === "wait");
 }
 document.addEventListener("pointermove", (e) => {
