@@ -463,3 +463,8 @@ body::before { display: none; }
 .vopts { display: grid; gap: 8px; margin-top: 10px; }
 .vopt { min-height: 48px; border-radius: 12px; border: 1.5px solid rgba(140, 90, 30, 0.45); background: linear-gradient(180deg, #fffaf0, #f0e0b8); color: #2b1a08; font: 700 17px Assistant, sans-serif; cursor: pointer; transition: transform 0.15s, background 0.2s; }
 .vopt.sel { background: linear-gradient(180deg, #ffd98c, #f3a83c); transform: scale(0.985); box-shadow: 0 0 14px rgba(255, 170, 60, 0.7); }
+
+.ocard.shake { animation: shk 0.35s; border-color: #c0392b; }
+@keyframes shk { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+.hintbox .atb { margin-top: 8px; }
+.w-cipher .eslot { cursor: default; }

@@ -127,7 +127,7 @@ function el(tag, cls, txt) {
 }
 
 /* --- widgets: each one fills #answer, the server still checks the answer --- */
-function wOrder(lines) {
+function wOrder(lines, key) {
   const box = $("widget");
   box.className = "widget w-order";
   const cards = lines.map((l) => /^([א-ת])\.\s*(.+)$/.exec(l)).filter(Boolean).map((m) => [m[1], m[2]]);
@@ -137,9 +137,19 @@ function wOrder(lines) {
     b.type = "button";
     b.append(el("i", "num"), el("span", "", t));
     b.onclick = () => {
-      FX.click();
       const i = seq.indexOf(k);
-      if (i >= 0) seq.splice(i); else seq.push(k);
+      if (i >= 0) { FX.click(); seq.splice(i); msg("", ""); paint(); return; }
+      if (key && key[seq.length] !== k) {
+        FX.wrong();
+        msg("טעות. זה לא האירוע הבא", "bad");
+        b.classList.remove("shake");
+        void b.offsetWidth;
+        b.classList.add("shake");
+        return;
+      }
+      FX.click();
+      msg("", "");
+      seq.push(k);
       paint();
     };
     box.appendChild(b);
@@ -156,31 +166,27 @@ function wOrder(lines) {
   paint();
 }
 
+const ATB_TOP = "אבגדהוזחטיכ".split("");
+const ATB_BOT = "תשרקצפעסנמל".split("");
+function atbashTable() {
+  const tbl = el("div", "atb");
+  [ATB_TOP, ATB_BOT].forEach((arr, r) => {
+    const row = el("div", "arow " + (r ? "b" : "t"));
+    arr.forEach((ch) => row.appendChild(el("span", "", ch)));
+    tbl.appendChild(row);
+  });
+  return tbl;
+}
+
 function wCipher(cipher) {
   const box = $("widget");
   box.className = "widget w-cipher";
-  const top = "אבגדהוזחטיכ".split("");
-  const bot = "תשרקצפעסנמל".split("");
   const enc = el("div", "enc");
-  const cells = [];
-  const mkRow = (arr, cls) => {
-    const r = el("div", "arow " + cls);
-    arr.forEach((ch) => { const c = el("span", "", ch); r.appendChild(c); cells.push(c); });
-    return r;
-  };
   for (const ch of cipher) {
     if (ch === " ") { enc.appendChild(el("b", "gap")); continue; }
-    const s = el("button", "eslot", ch);
-    s.type = "button";
-    s.onclick = () => {
-      FX.click();
-      cells.forEach((c) => c.classList.toggle("hl", c.textContent === ch || (top.indexOf(ch) >= 0 && c.textContent === bot[top.indexOf(ch)]) || (bot.indexOf(ch) >= 0 && c.textContent === top[bot.indexOf(ch)])));
-    };
-    enc.appendChild(s);
+    enc.appendChild(el("span", "eslot", ch));
   }
-  const tbl = el("div", "atb");
-  tbl.append(mkRow(top, "t"), mkRow(bot, "b"));
-  box.append(enc, tbl);
+  box.appendChild(enc);
   $("answer").placeholder = "הפענוח";
 }
 
@@ -367,7 +373,7 @@ function buildWidget(p) {
   if (p.kind === "סדר") {
     const lines = p.text.split("\n");
     text = lines.filter((l) => !/^[א-ת]\.\s/.test(l)).join("\n").trim();
-    wOrder(lines);
+    wOrder(lines, p.arg);
   } else if (p.kind === "צופן") wCipher(p.arg);
   else if (p.kind === "קוד") wDial(Math.max(1, Math.min(6, Number(p.arg) || 2)));
   else if (p.kind === "צנצנות") wJars();
@@ -598,7 +604,9 @@ function render(s) {
     if (txt) {
       const b = document.createElement("b");
       b.textContent = "שמש לוחש: ";
-      el.append(b, document.createTextNode(txt));
+      const tbl = txt.indexOf("[טבלה]") === 0;
+      el.append(b, document.createTextNode(tbl ? txt.slice(6).trim() : txt));
+      if (tbl) el.appendChild(atbashTable());
     }
   }
   const b1 = $("hint1btn");
