@@ -278,6 +278,57 @@ function wJugs(arg) {
   $("answer").inputMode = "numeric";
 }
 
+function wMatch(arg) {
+  const [imgs, years] = arg.split(";").map((x) => x.split(","));
+  const box = $("widget");
+  box.className = "widget w-match";
+  const pick = Array(imgs.length).fill(-1);
+  let sel = -1;
+  const photos = el("div", "mphotos");
+  const chips = el("div", "myears");
+  const pb = imgs.map((src, i) => {
+    const b = el("button", "mph");
+    b.type = "button";
+    const im = document.createElement("img");
+    im.src = "media/" + src.trim();
+    im.alt = "תמונה " + (i + 1);
+    const tag = el("span", "mtag", "");
+    b.append(el("i", "mn", String(i + 1)), im, tag);
+    b.onclick = () => {
+      FX.click();
+      if (pick[i] >= 0) { pick[i] = -1; sel = i; } else sel = i;
+      paint();
+    };
+    photos.appendChild(b);
+    return { b, tag };
+  });
+  const yb = years.map((y, k) => {
+    const b = el("button", "myr", y.trim());
+    b.type = "button";
+    b.onclick = () => {
+      if (sel < 0 || pick.indexOf(k) >= 0) { FX.wrong(); return; }
+      FX.chime();
+      pick[sel] = k;
+      sel = pick.indexOf(-1);
+      paint();
+    };
+    chips.appendChild(b);
+    return b;
+  });
+  function paint() {
+    pb.forEach((p, i) => {
+      p.b.classList.toggle("sel", i === sel);
+      p.tag.textContent = pick[i] >= 0 ? years[pick[i]].trim() : "";
+      p.b.classList.toggle("done", pick[i] >= 0);
+    });
+    yb.forEach((b, k) => b.classList.toggle("used", pick.indexOf(k) >= 0));
+    setAns(pick.indexOf(-1) < 0 ? pick.map((k) => k + 1).join("") : "");
+  }
+  sel = 0;
+  box.append(photos, chips);
+  paint();
+}
+
 function buildWidget(p) {
   const w = $("widget");
   w.textContent = "";
@@ -285,7 +336,7 @@ function buildWidget(p) {
   $("answer").placeholder = "התשובה שלכם";
   $("answer").inputMode = "text";
   setAns("");
-  const hideInput = ["סדר", "קוד", "צנצנות"].indexOf(p.kind) >= 0;
+  const hideInput = ["סדר", "קוד", "צנצנות", "התאמה"].indexOf(p.kind) >= 0;
   $("answer").hidden = hideInput;
   let text = p.text;
   if (p.kind === "סדר") {
@@ -295,6 +346,7 @@ function buildWidget(p) {
   } else if (p.kind === "צופן") wCipher(p.arg);
   else if (p.kind === "קוד") wDial(Math.max(1, Math.min(6, Number(p.arg) || 2)));
   else if (p.kind === "צנצנות") wJars();
+  else if (p.kind === "התאמה") wMatch(p.arg);
   else if (p.kind === "כד") wJugs(p.arg);
   return text;
 }
