@@ -514,15 +514,15 @@ body::before { display: none; }
 .entry {
   position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden;
   background: radial-gradient(circle at 50% 58%, transparent var(--r), #05030f calc(var(--r) + 22%));
-  animation: eopen 5s cubic-bezier(0.5, 0, 0.3, 1) both;
+  animation: eopen 3.6s cubic-bezier(0.5, 0, 0.3, 1) both;
 }
 @keyframes eopen {
-  0% { --r: 0%; opacity: 1; }
-  38% { --r: 0%; opacity: 1; }
-  80% { --r: 90%; opacity: 1; }
+  0% { --r: 12%; opacity: 0.9; }
+  35% { --r: 22%; opacity: 0.9; }
+  80% { --r: 90%; opacity: 0.6; }
   100% { --r: 140%; opacity: 0; }
 }
-.entry .et { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; animation: etshow 5s ease both; }
+.entry .et { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; animation: etshow 3.6s ease both; }
 .entry .et small { color: var(--gold2); font: 20px "Suez One", serif; letter-spacing: 3px; opacity: 0.9; }
 .entry .et h1 { font: clamp(46px, 9vw, 110px) "Suez One", serif; color: #ffe2a0; margin: 6px 0 0; text-shadow: 0 0 40px rgba(255, 160, 40, 0.9), 0 4px 18px #000; }
 @keyframes etshow {
@@ -535,3 +535,44 @@ body::before { display: none; }
   animation: edust 4s linear infinite;
 }
 @keyframes edust { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-120px) translateX(30px); } }
+
+/* ---- finale ceremony ---- */
+#done.fin #doneScene { max-height: 0; margin: 0; border: 0; opacity: 0; transition: max-height 1s, opacity 0.8s; }
+#done.fin .hero .menwrap.big .men { max-width: 190px; }
+#done.fin .hero .title { font-size: clamp(34px, 6vw, 58px); margin: 0; }
+#done.fin .hero .sub { margin: 4px 0 8px; }
+#done.fin .hero .tiles .tile { width: 52px; height: 62px; font-size: 34px; }
+.winners { position: relative; margin: 4px 0 18px; padding-top: 6px; text-align: center; }
+.winners h2 {
+  position: relative; display: inline-block; margin: 0 auto 6px; padding: 4px 34px; font: clamp(30px, 5vw, 48px) "Suez One", serif; color: #2b1606;
+  background: linear-gradient(180deg, #fff1b8, #ffc23a 55%, #c98410); border-radius: 14px; box-shadow: 0 0 40px rgba(255, 190, 60, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.7);
+  animation: banner 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both, glowb 2.2s 1s infinite alternate;
+}
+@keyframes banner { from { transform: scale(0.2) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes glowb { to { box-shadow: 0 0 70px rgba(255, 210, 90, 1), inset 0 2px 0 rgba(255, 255, 255, 0.7); } }
+.winners .rays {
+  position: absolute; left: 50%; top: 40%; width: 760px; height: 760px; margin: -380px 0 0 -380px; z-index: 0; pointer-events: none; opacity: 0.55;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 210, 100, 0.3) 0 8deg, transparent 8deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 0, transparent 68%); mask: radial-gradient(circle, #000 0, transparent 68%);
+  animation: spin 24s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.winners .podium { position: relative; z-index: 1; height: 320px; margin: 10px 0 0; }
+.winners .pod .pn { font-size: 24px; }
+.winners .pod .pt { font-size: 16px; color: #ffe9b8; }
+.winners .pod.p1 .blk { height: 220px; animation: grow 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) 0.3s both, shine 2.4s 1.4s infinite alternate; }
+.winners .pod.p2 .blk { height: 150px; }
+.winners .pod.p3 .blk { height: 100px; }
+.winners .pod .crown { width: 62px; height: 44px; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+@keyframes shine { to { filter: brightness(1.25) drop-shadow(0 0 22px rgba(255, 200, 80, 0.9)); } }
+@media (min-width: 960px) {
+  body.pcdone .app { max-width: 1200px; }
+  #done.fin { display: grid; grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr); column-gap: 40px; align-items: start; padding-top: 10px; }
+  #done.fin #doneScene { grid-column: 1 / -1; }
+  #done.fin #doneHead { position: sticky; top: 20px; }
+  #done.fin #doneRest { min-width: 0; }
+}
+
+.winners { overflow: hidden; }
+#done { overflow-x: clip; }

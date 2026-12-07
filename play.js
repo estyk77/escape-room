@@ -555,6 +555,7 @@ function resetStep() {
   tickWait();
 }
 
+let finIv = null;
 function finaleSeq() {
   const scn = $("doneScene");
   scn.innerHTML = FX.scene(4);
@@ -570,7 +571,15 @@ function finaleSeq() {
       FX.burst(20);
     }, 2000 + i * 420);
   }
-  setTimeout(() => { $("doneRest").classList.remove("hid"); FX.fanfare(); FX.burst(260); }, 2000 + 10 * 420);
+  setTimeout(() => {
+    $("done").classList.add("fin");
+    $("doneRest").classList.remove("hid");
+    FX.fanfare();
+    FX.burst(300);
+    let n = 0;
+    clearInterval(finIv);
+    finIv = setInterval(() => { FX.burst(90 + Math.round(Math.random() * 90)); if (n++ % 3 === 0) FX.tone(660 + Math.random() * 500, 0.3, "sine", 0.05); if ($("done").hidden) clearInterval(finIv); }, 1500);
+  }, 2000 + 10 * 420);
 }
 
 function renderDone(s) {
@@ -584,6 +593,7 @@ function renderDone(s) {
       $("doneMen").innerHTML = FX.menorah(9, {});
       $("doneHead").classList.remove("hid");
       $("doneRest").classList.remove("hid");
+      $("done").classList.add("fin");
     }
   }
   const dc = $("doneClues");
