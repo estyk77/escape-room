@@ -388,6 +388,75 @@
       '<rect y="566" width="400" height="134" fill="#1a1a1e"/></svg>';
     return s;
   }
+  function mapDefs(id) {
+    return '<defs><radialGradient id="mp' + id + '" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#f4e4bb"/><stop offset=".6" stop-color="#e6cc96"/><stop offset="1" stop-color="#b98d52"/></radialGradient>' +
+      '<radialGradient id="mv' + id + '" cx=".5" cy=".5" r=".72"><stop offset=".6" stop-color="#3a2208" stop-opacity="0"/><stop offset="1" stop-color="#3a2208" stop-opacity=".55"/></radialGradient></defs>';
+  }
+  function stains(n, seed) {
+    let o = "", r = seed;
+    const rnd = function () { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    for (let i = 0; i < n; i++) o += '<circle cx="' + (rnd() * 400).toFixed(1) + '" cy="' + (rnd() * 700).toFixed(1) + '" r="' + (2 + rnd() * 16).toFixed(1) + '" fill="#8a5a24" opacity="' + (0.03 + rnd() * 0.06).toFixed(3) + '"/>';
+    return o;
+  }
+  function town(x, y, name, dx, dy) {
+    return '<g><rect x="' + (x - 4) + '" y="' + (y - 4) + '" width="8" height="7" fill="#5a3712"/><path d="M' + (x - 4) + ' ' + (y - 4) + 'v-2h2v2h1v-2h2v2h1v-2h2v2" fill="#5a3712"/><text x="' + (x + (dx || 0)) + '" y="' + (y + (dy === undefined ? -9 : dy)) + '" text-anchor="middle" font-size="11" fill="#5a3712" font-family="Suez One,serif">' + name + '</text></g>';
+  }
+  function mapIsrael() {
+    const I = "#5a3712";
+    const mts = [[196, 200], [214, 214], [204, 240], [222, 262], [190, 282], [212, 300], [226, 318], [186, 318], [214, 380], [194, 398], [220, 420], [200, 440], [176, 232], [232, 190]].map(function (p) {
+      return '<path d="M' + (p[0] - 7) + ' ' + (p[1] + 4) + 'l7-10 7 10" stroke="' + I + '" stroke-width="1.3" fill="none" opacity=".7"/>';
+    }).join("");
+    const waves = [[40, 120], [70, 200], [30, 290], [60, 350], [20, 420], [40, 500], [90, 60]].map(function (p) {
+      return '<path d="M' + p[0] + ' ' + p[1] + 'q5-4 10 0t10 0t10 0" stroke="#4c6b6a" stroke-width="1.2" fill="none" opacity=".6"/>';
+    }).join("");
+    return '<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" class="art">' + mapDefs("a") +
+      '<rect width="400" height="700" fill="url(#mpa)"/>' + stains(40, 7) +
+      '<path d="M0 0H152C150 40 154 80 148 108C160 112 150 120 136 126C126 170 116 220 112 270C110 300 110 320 106 336C100 360 90 400 74 428C64 442 50 470 36 510C24 540 10 570 0 590Z" fill="#a9beab" opacity=".85"/>' +
+      '<path d="M152 0C150 40 154 80 148 108C160 112 150 120 136 126C126 170 116 220 112 270C110 300 110 320 106 336C100 360 90 400 74 428C64 442 50 470 36 510C24 540 10 570 0 590" stroke="' + I + '" stroke-width="2.2" fill="none"/>' + waves +
+      '<text x="56" y="165" font-size="16" fill="#3e5a58" font-family="Suez One,serif" transform="rotate(-78 56 165)">הים הגדול</text>' +
+      '<ellipse cx="268" cy="135" rx="8" ry="15" fill="#a9beab" stroke="' + I + '" stroke-width="1.6"/>' +
+      '<path d="M266 150q6 12-2 22t2 24q8 12-2 24t0 26q6 12-4 26t-6 20q2 14-6 18" stroke="#4c6b6a" stroke-width="2.2" fill="none"/>' +
+      '<path d="M246 330C258 340 258 380 256 420C254 450 252 470 246 474C238 470 236 440 238 400C238 360 236 336 246 330Z" fill="#a9beab" stroke="' + I + '" stroke-width="1.6"/>' +
+      '<text x="300" y="132" font-size="11" fill="' + I + '" font-family="Suez One,serif">ים כנרת</text><text x="282" y="410" font-size="11" fill="' + I + '" font-family="Suez One,serif" transform="rotate(84 282 410)">ים המלח</text>' + mts +
+      '<text x="204" y="160" font-size="20" fill="' + I + '" opacity=".35" font-family="Suez One,serif" text-anchor="middle">הגליל</text><text x="176" y="270" font-size="20" fill="' + I + '" opacity=".35" font-family="Suez One,serif" text-anchor="middle">שומרון</text><text x="150" y="470" font-size="22" fill="' + I + '" opacity=".35" font-family="Suez One,serif" text-anchor="middle">יהודה</text>' +
+      town(212, 244, "שכם") + town(156, 334, "מודיעין", -4, 13) + town(110, 330, "יפו", -14, 4) + town(190, 402, "חברון", 0, 14) + town(66, 438, "עזה", -12, 14) + town(172, 478, "באר שבע", 0, 14) +
+      '<circle class="ping" cx="200" cy="350" r="14" fill="none" stroke="#a3261b" stroke-width="2.4"/>' +
+      '<path d="M190 356v-10l3-3v-3h3v3h8v-3h3v3l3 3v10z" fill="#a3261b"/><rect x="198" y="349" width="4" height="7" fill="#efdcae"/>' +
+      '<text x="200" y="334" text-anchor="middle" font-size="17" fill="#a3261b" font-family="Suez One,serif">ירושלים</text>' +
+      '<g transform="translate(200 40)"><path d="M-112-18h224l-12 18 12 18h-224l12-18z" fill="#e9d2a0" stroke="' + I + '" stroke-width="1.6"/><text y="6" text-anchor="middle" font-size="17" fill="' + I + '" font-family="Suez One,serif">ארץ ישראל</text></g>' +
+      '<rect x="8" y="8" width="384" height="684" fill="none" stroke="' + I + '" stroke-width="2" opacity=".55"/><rect width="400" height="700" fill="url(#mva)"/></svg>';
+  }
+  function mapJerusalem() {
+    const I = "#5a3712";
+    let houses = "", r = 11;
+    const rnd = function () { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    [[130, 200, 70, 110], [150, 400, 70, 150], [245, 300, 40, 140], [250, 420, 30, 90]].forEach(function (z) {
+      for (let i = 0; i < 34; i++) {
+        const hx = z[0] + rnd() * z[2], hy = z[1] + rnd() * z[3];
+        if (hx > 168 && hx < 234 && hy > 312 && hy < 392) continue;
+        houses += '<rect x="' + hx.toFixed(1) + '" y="' + hy.toFixed(1) + '" width="' + (5 + rnd() * 6).toFixed(1) + '" height="' + (4 + rnd() * 5).toFixed(1) + '" fill="#e2c48e" stroke="' + I + '" stroke-width=".7"/>';
+      }
+    });
+    const wall = [[118, 176], [208, 168], [214, 146], [306, 146], [314, 280], [300, 400], [282, 478], [236, 590], [176, 570], [150, 470], [128, 400], [112, 290]];
+    const wp = wall.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1]; }).join("") + "Z";
+    return '<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" class="art">' + mapDefs("b") +
+      '<rect width="400" height="700" fill="url(#mpb)"/>' + stains(30, 3) +
+      '<path d="M330 40C320 160 340 260 318 380C300 480 280 560 240 640" stroke="#a88552" stroke-width="22" fill="none" opacity=".35" stroke-linecap="round"/>' +
+      '<path d="M70 140C80 280 110 480 160 600C190 650 220 650 240 640" stroke="#a88552" stroke-width="22" fill="none" opacity=".35" stroke-linecap="round"/>' +
+      '<text x="352" y="300" font-size="12" fill="' + I + '" font-family="Suez One,serif" transform="rotate(84 352 300)">נחל קדרון</text><text x="70" y="420" font-size="12" fill="' + I + '" font-family="Suez One,serif" transform="rotate(72 70 420)">גיא בן הינום</text>' +
+      '<path d="' + wp + '" fill="#ead6a8" stroke="' + I + '" stroke-width="3"/>' +
+      wall.map(function (p) { return '<rect x="' + (p[0] - 5) + '" y="' + (p[1] - 5) + '" width="10" height="10" fill="#d7b77a" stroke="' + I + '" stroke-width="1.4"/>'; }).join("") + houses +
+      '<rect x="216" y="152" width="88" height="112" fill="#f3e7c6" stroke="' + I + '" stroke-width="2"/><rect x="226" y="162" width="68" height="92" fill="none" stroke="' + I + '" stroke-width="1" stroke-dasharray="3 2"/>' +
+      '<rect x="248" y="184" width="26" height="44" fill="#fbf6e6" stroke="' + I + '" stroke-width="1.4"/><rect x="246" y="181" width="30" height="5" fill="#e5b64a" stroke="' + I + '" stroke-width=".8"/><rect x="257" y="204" width="8" height="24" fill="#e0ac40"/>' +
+      '<text x="260" y="146" text-anchor="middle" font-size="13" fill="' + I + '" font-family="Suez One,serif">הר הבית · בית המקדש</text>' +
+      '<rect x="172" y="318" width="56" height="64" fill="#6a6a70" stroke="#2a2a2e" stroke-width="2"/>' +
+      [[172, 318], [228, 318], [172, 382], [228, 382]].map(function (p) { return '<rect x="' + (p[0] - 8) + '" y="' + (p[1] - 8) + '" width="16" height="16" fill="#55555a" stroke="#2a2a2e" stroke-width="1.6"/>'; }).join("") +
+      '<rect x="190" y="336" width="20" height="28" fill="#3a3a3f"/><path d="M194 336v28M200 336v28M206 336v28" stroke="#8a8a90" stroke-width="1.2"/>' +
+      '<path d="M228 310v-22" stroke="#2a2a2e" stroke-width="1.5"/><path class="flag" d="M228 288h16l-4 5 4 5h-16z" fill="#a3261b"/>' +
+      '<circle class="ping" cx="200" cy="350" r="48" fill="none" stroke="#a3261b" stroke-width="3"/>' +
+      '<text x="200" y="414" text-anchor="middle" font-size="15" fill="#a3261b" font-family="Suez One,serif">החקרא · המבצר היווני</text>' +
+      '<rect x="8" y="8" width="384" height="684" fill="none" stroke="' + I + '" stroke-width="2" opacity=".55"/><rect width="400" height="700" fill="url(#mvb)"/></svg>';
+  }
   function templeNight() {
     const id = ++mid;
     let s = '<svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" class="art"><defs>' +
@@ -506,6 +575,6 @@
     }
   }
 
-  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, templeNight: templeNight, passage: passage, fortress: fortress, hall: hall, jarArt: jarArt, JARS: JARS, ambient: ambient, guide: guide, kindFor: kindFor, click: click, wrong: wrong, creak: creak, boom: boom, rumble: rumble, rattle: rattle, jingle: jingle, crash: crash, thunder: thunder, steps: steps, ignite: ignite, reveal: reveal, tick: tick };
+  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, templeNight: templeNight, passage: passage, fortress: fortress, mapIsrael: mapIsrael, mapJerusalem: mapJerusalem, hall: hall, jarArt: jarArt, JARS: JARS, ambient: ambient, guide: guide, kindFor: kindFor, click: click, wrong: wrong, creak: creak, boom: boom, rumble: rumble, rattle: rattle, jingle: jingle, crash: crash, thunder: thunder, steps: steps, ignite: ignite, reveal: reveal, tick: tick };
   window.FX = FX;
 })();

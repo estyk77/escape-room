@@ -641,6 +641,8 @@ function playCine(total, done) {
   const scn = $("cineScene");
   box.hidden = false;
   const slides = [
+    [() => FX.mapIsrael(), "ארץ ישראל.", "היוונים שולטים בארץ, ובירושלים עומד מבצר שבו כלואים אלה שלא נכנעו.", "map"],
+    [() => FX.mapJerusalem(), "ירושלים.", "בלב העיר, מעל הר הבית, מתנשא המבצר היווני: החקרא.", "map"],
     [() => FX.templeNight(), "ליל כ״ה בכסלו.", "היוונים נסוגו, אבל בית המקדש נשאר חשוך וטמא. כל השמנים בו טומאו."],
     [() => FX.fortress(), "מבצר החקרא.", "מעל המקדש עומד מבצר יווני. בעומק המבצר שמור פך אחד של שמן טהור, חתום בחותמו של כהן גדול."],
     [() => FX.scene(0), "אתם בפנים.", total + " דלתות נעולות בדרך אל הפך. עם עלות השחר יתחלף המשמר, והזמן קצר."]
@@ -659,11 +661,11 @@ function playCine(total, done) {
     if (finished) return;
     if (i >= slides.length) { scn.firstChild.classList.add("open"); FX.chime(); timer = setTimeout(end, 1500); return; }
     const sl = slides[i++];
-    scn.classList.remove("zoom");
+    scn.classList.remove("zoom", "mapz");
     scn.classList.toggle("full", i < slides.length);
     scn.innerHTML = sl[0]();
     void scn.offsetWidth;
-    scn.classList.add("zoom");
+    scn.classList.add(sl[3] === "map" ? "mapz" : "zoom");
     $("capH").textContent = sl[1];
     $("capP").textContent = "";
     const cap = box.querySelector(".ccap");
