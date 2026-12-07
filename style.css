@@ -469,3 +469,11 @@ body::before { display: none; }
 .hintbox .atb { margin-top: 8px; }
 .w-cipher .eslot { cursor: default; }
 .mph.shake { animation: shk 0.35s; border-color: #c0392b; }
+
+/* ---- room caption + wrong flash ---- */
+.roomcap { margin: 4px 2px 6px; padding: 8px 12px; border-radius: 12px; background: rgba(10, 8, 24, 0.55); border: 1px solid rgba(255, 200, 120, 0.25); opacity: 0; transform: translateY(6px); transition: opacity 0.5s, transform 0.5s; }
+.roomcap.in { opacity: 1; transform: none; }
+.roomcap b { display: block; font: 15px "Suez One", serif; color: #ffd98c; letter-spacing: 0.5px; }
+.roomcap span { display: block; font-size: 14px; line-height: 1.4; color: #e8dcc0; min-height: 20px; }
+.scenebox.flash { animation: sflash 0.5s; }
+@keyframes sflash { 0% { box-shadow: inset 0 0 0 0 rgba(200, 30, 20, 0); } 30% { box-shadow: inset 0 0 60px 10px rgba(200, 30, 20, 0.7); transform: translateX(-6px); } 60% { transform: translateX(6px); } 100% { box-shadow: inset 0 0 0 0 rgba(200, 30, 20, 0); transform: none; } }

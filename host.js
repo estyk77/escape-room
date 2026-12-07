@@ -119,7 +119,7 @@ function render(s) {
   const sk = s.status + ":" + s.step;
   if (sk !== sceneKey) {
     sceneKey = sk;
-    $("sceneBox").innerHTML = FX.scene(s.status === "playing" ? FX.kindFor(s.step, s.total_steps) : 0);
+    $("sceneBox").innerHTML = FX.scene(s.status === "playing" ? FX.kindFor(s.step, s.total_steps) : 0, s.status === "playing" ? s.step - 1 : 0);
   }
   const allDone = s.status === "finished" ||
     (s.status === "playing" && s.teams.length > 0 && s.teams.every((t) => t.solved));
@@ -151,6 +151,8 @@ function render(s) {
     FX.fanfare();
     FX.burst(260);
     setTimeout(() => FX.burst(200), 1000);
+    let n = 0;
+    const iv = setInterval(() => { FX.burst(120); if (++n >= 8) clearInterval(iv); }, 1800);
   }
   lastStatus = s.status;
   const rows = s.teams.slice().sort((a, b) => b.score - a.score);

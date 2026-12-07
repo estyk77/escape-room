@@ -165,11 +165,71 @@
       '<circle cx="' + x + '" cy="' + (y + 7) + '" r="2.6" fill="#3a2208"/></g>';
   }
 
-  function scene(kind) {
+
+  var WALLS = [["#2a1f5e", "#120d2c"], ["#2b2b30", "#141418"], ["#3a2a14", "#1a1208"], ["#1c2a40", "#0b1220"], ["#3a2410", "#1c1008"], ["#2a1f3a", "#140e20"], ["#4a1620", "#1c070c"]];
+  function frm(x, y, w, h, inner) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#3a2410" stroke="#c9962f" stroke-width="3"/>' + inner;
+  }
+  function jarRow(x0, y, n, step) {
+    var cols = ["#b8693d", "#4a3322", "#d8bd8a"], r = "";
+    for (var i = 0; i < n; i++) {
+      var x = x0 + i * step;
+      r += '<path d="M' + (x + 3) + ' ' + (y - 14) + 'h8v3c6 2 7 10 5 16c-2 6-6 8-9 8s-7-2-9-8c-2-6-1-14 5-16Z" fill="' + cols[i % 3] + '"/><rect x="' + (x + 2) + '" y="' + (y - 17) + '" width="10" height="4" rx="1.5" fill="#5a3a26"/>';
+    }
+    return r;
+  }
+  function shelves(x, w) {
+    var r = '<rect x="' + x + '" y="62" width="' + w + '" height="146" fill="#25170b" stroke="#5a3a18" stroke-width="3"/>';
+    [108, 156, 204].forEach(function (y, i) {
+      r += '<rect x="' + x + '" y="' + (y - 2) + '" width="' + w + '" height="4" fill="#5a3a18"/>' + jarRow(x + 6, y - 2, Math.floor((w - 8) / 17), 17);
+    });
+    return r;
+  }
+  function decor(room, S) {
+    var s = "";
+    if (room === 0) {
+      s += '<path d="M28 150V80a32 32 0 0 1 64 0V150Z" fill="' + S("sk") + '" stroke="#6b4b22" stroke-width="4"/><circle cx="68" cy="76" r="9" fill="#fff2c4"/><circle cx="64" cy="73" r="8" fill="#2c2866"/><g fill="#fff"><circle cx="42" cy="70" r="1.2"/><circle cx="52" cy="92" r="1"/><circle cx="76" cy="104" r="1.2"/><circle cx="38" cy="118" r="1"/></g><path d="M60 48V150M28 100H92" stroke="#6b4b22" stroke-width="3"/>';
+      s += '<rect x="306" y="62" width="78" height="150" fill="#25170b" stroke="#5a3a18" stroke-width="3"/><path d="M306 110H384M306 160H384" stroke="#5a3a18" stroke-width="3"/>';
+      var cols = ["#7a2d2d", "#2d4a7a", "#3d6b3a", "#8a6a2a", "#5a2d7a", "#2a6a6a"];
+      [108, 158, 208].forEach(function (base, r) {
+        for (var i = 0; i < 7; i++) {
+          var h = 24 + ((i * 7 + r * 5) % 14);
+          s += '<rect x="' + (310 + i * 10.4) + '" y="' + (base - h - (r === 2 ? 2 : 0)) + '" width="8.4" height="' + h + '" rx="1" fill="' + cols[(i + r * 2) % 6] + '"/>';
+        }
+      });
+    } else if (room === 1) {
+      s += '<rect x="22" y="40" width="80" height="166" fill="#3a3a42" stroke="#1a1a20" stroke-width="3"/>';
+      "אבגדהוזחטיכל".split("").forEach(function (ch, i) {
+        s += '<text x="' + (36 + (i % 3) * 26) + '" y="' + (70 + Math.floor(i / 3) * 32) + '" font-size="20" fill="#c9b06a" opacity=".55" font-family="Suez One,serif" text-anchor="middle">' + ch + '</text>';
+      });
+      s += '<rect x="300" y="40" width="86" height="166" fill="#3a3a42" stroke="#1a1a20" stroke-width="3"/>';
+      "תשרקצפעסנמל".split("").forEach(function (ch, i) {
+        s += '<text x="' + (316 + (i % 3) * 26) + '" y="' + (70 + Math.floor(i / 3) * 32) + '" font-size="20" fill="#c9b06a" opacity=".55" font-family="Suez One,serif" text-anchor="middle">' + ch + '</text>';
+      });
+    } else if (room === 2) {
+      s += shelves(14, 100) + shelves(290, 100);
+    } else if (room === 3) {
+      s += frm(24, 54, 60, 78, '<rect x="30" y="60" width="48" height="66" fill="#0e1018"/>') + frm(24, 142, 60, 56, '<rect x="30" y="148" width="48" height="44" fill="#0e1018"/>');
+      s += frm(296, 56, 92, 118, '<rect x="302" y="62" width="80" height="106" fill="#0a0c14"/><path d="M328 98l28 17l-28 17Z" fill="#ffd270" opacity=".8"/>');
+    } else if (room === 4) {
+      s += shelves(10, 108) + shelves(282, 108);
+    } else if (room === 5) {
+      var sc = function (x, y) { return frm(x, y, 62, 62, '<rect x="' + (x + 5) + '" y="' + (y + 5) + '" width="52" height="52" fill="#2c3f5e"/><path d="M' + (x + 5) + ' ' + (y + 57) + 'l16-24l14 14l10-12l12 22Z" fill="#3d6b3a"/><circle cx="' + (x + 44) + '" cy="' + (y + 18) + '" r="6" fill="#ffd270"/>'); };
+      s += sc(22, 50) + sc(22, 126) + sc(316, 50) + sc(316, 126);
+    } else {
+      [26, 340].forEach(function (x) {
+        s += '<rect x="' + x + '" y="40" width="30" height="166" fill="#5a3a22" stroke="#2a1608" stroke-width="3"/><rect x="' + (x - 6) + '" y="34" width="42" height="10" fill="#c9962f"/><rect x="' + (x - 6) + '" y="200" width="42" height="8" fill="#c9962f"/>';
+      });
+      s += '<path d="M62 36H340V60Q200 90 62 60Z" fill="#8a1f2c" stroke="#c9962f" stroke-width="2"/><path d="M80 60Q90 130 80 200M120 66Q132 130 120 200M280 66Q268 130 280 200M320 60Q310 130 320 200" stroke="#5a0f1a" stroke-width="3" fill="none" opacity=".6"/>';
+    }
+    return s;
+  }
+
+  function scene(kind, room) {
     const id = ++mid;
     const S = function (n) { return "url(#" + n + id + ")"; };
     let s = '<svg viewBox="0 0 400 230" class="scn" role="img" aria-label="חדר נעול"><defs>' +
-      '<linearGradient id="wl' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f5e"/><stop offset="1" stop-color="#120d2c"/></linearGradient>' +
+      '<linearGradient id="wl' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (WALLS[(room || 0) % 7][0]) + '"/><stop offset="1" stop-color="' + (WALLS[(room || 0) % 7][1]) + '"/></linearGradient>' +
       '<linearGradient id="w' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4c22"/><stop offset=".5" stop-color="#b9803d"/><stop offset="1" stop-color="#6e431d"/></linearGradient>' +
       '<linearGradient id="st' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7b0c4"/><stop offset="1" stop-color="#4b5266"/></linearGradient>' +
       '<linearGradient id="sk' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1744"/><stop offset="1" stop-color="#3f3880"/></linearGradient>' +
@@ -177,19 +237,8 @@
       '<radialGradient id="gl' + id + '"><stop offset="0" stop-color="#ffb43c" stop-opacity=".4"/><stop offset="1" stop-color="#ffb43c" stop-opacity="0"/></radialGradient></defs>' +
       '<rect width="400" height="230" fill="' + S("wl") + '"/>' +
       '<g stroke="#fff" opacity=".06" fill="none"><path d="M0 40H400M0 80H400M0 120H400M0 160H400M60 0V40M200 0V40M330 0V40M120 40V80M270 40V80M30 80V120M180 80V120M340 80V120M90 120V160M240 120V160M380 120V160"/></g>' +
-      '<path d="M28 150V80a32 32 0 0 1 64 0V150Z" fill="' + S("sk") + '" stroke="#6b4b22" stroke-width="4"/>' +
-      '<circle cx="68" cy="76" r="9" fill="#fff2c4"/><circle cx="64" cy="73" r="8" fill="#2c2866"/>' +
-      '<g fill="#fff"><circle cx="42" cy="70" r="1.2"/><circle cx="52" cy="92" r="1"/><circle cx="76" cy="104" r="1.2"/><circle cx="38" cy="118" r="1"/></g>' +
-      '<path d="M60 48V150M28 100H92" stroke="#6b4b22" stroke-width="3"/>' +
-      '<rect x="306" y="62" width="78" height="150" fill="#25170b" stroke="#5a3a18" stroke-width="3"/>' +
-      '<path d="M306 110H384M306 160H384" stroke="#5a3a18" stroke-width="3"/>';
-    const cols = ["#7a2d2d", "#2d4a7a", "#3d6b3a", "#8a6a2a", "#5a2d7a", "#2a6a6a"];
-    [108, 158, 208].forEach(function (base, r) {
-      for (let i = 0; i < 7; i++) {
-        const h = 24 + ((i * 7 + r * 5) % 14);
-        s += '<rect x="' + (310 + i * 10.4) + '" y="' + (base - h - (r === 2 ? 2 : 0)) + '" width="8.4" height="' + h + '" rx="1" fill="' + cols[(i + r * 2) % 6] + '"/>';
-      }
-    });
+      '';
+    s += decor(room || 0, S);
     s += '<ellipse cx="200" cy="150" rx="120" ry="90" fill="' + S("gl") + '" class="glow"/>' +
       '<rect y="205" width="400" height="25" fill="#0c0820"/><path d="M0 205H400" stroke="#3a2a66" stroke-width="2"/>' +
       '<rect x="112" y="186" width="9" height="20" rx="1.5" fill="#f4ead2"/><ellipse cx="116.5" cy="176" rx="14" ry="14" fill="' + S("gl") + '"/>' +

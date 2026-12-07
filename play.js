@@ -52,10 +52,33 @@ document.addEventListener("pointermove", (e) => {
   d.style.setProperty("--x", e.clientX + "px");
   d.style.setProperty("--y", e.clientY + "px");
 });
+const ROOMS = [
+  ["בית המדרש", "הנרות כבו, והארון הזה נעול. כדי לקבל את המפתח צריך לסדר את מה שקרה כאן."],
+  ["קיר החקוקים", "מישהו חרט כאן שם בצופן עתיק. מי חתם על הפך?"],
+  ["חדר הנרות", "על הקיר נשארו סימני שרפה של נרות. כמה נרות דלקו בחג?"],
+  ["חדר הזיכרונות", "משהו מהמשפחה נשמר כאן. הסרט משאיר רמז."],
+  ["מחסן הפכים", "עשרות פכים עומדים כאן, ורק אחד נושא את החותם."],
+  ["גלריית התמונות", "תמונות מכל השנים. כל תמונה מחכה לשנה שלה."],
+  ["שער ההיכל", "השער האחרון. עוד רגע והמנורה תידלק."]
+];
+const WRONG_LINES = ["הנר מהבהב. זה לא זה.", "שמש מנענע בראש. נסו שוב.", "המנעול לא זז. בדקו שוב.", "קול חריקה מהקיר. לא נכון."];
+function setRoom(s) {
+  const r = ROOMS[(s.step - 1) % ROOMS.length];
+  const cap = $("roomcap");
+  cap.firstChild.textContent = "חדר " + s.step + " · " + r[0];
+  const sp = cap.lastChild;
+  sp.textContent = "";
+  cap.classList.remove("in");
+  void cap.offsetWidth;
+  cap.classList.add("in");
+  let k = 0;
+  (function t() { k++; sp.textContent = r[1].slice(0, k); if (k < r[1].length && sceneStep === s.step) setTimeout(t, 22); })();
+}
 function setScene(s) {
   if (sceneStep !== s.step) {
     sceneStep = s.step;
-    $("scenebox").innerHTML = FX.scene(FX.kindFor(s.step, s.total_steps));
+    $("scenebox").innerHTML = FX.scene(FX.kindFor(s.step, s.total_steps), s.step - 1);
+    setRoom(s);
   }
   $("scenebox").firstChild.classList.toggle("open", !!s.solved);
 }
@@ -694,7 +717,11 @@ async function submit() {
       FX.burst(120);
       break;
     case "wrong": {
-      msg("לא נכון. יורדות 10 נקודות מהחידה. ממתינים 5 שניות", "bad");
+      msg(WRONG_LINES[Math.floor(Math.random() * WRONG_LINES.length)] + " יורדות 10 נקודות. ממתינים 5 שניות", "bad");
+      const sb2 = $("scenebox");
+      sb2.classList.remove("flash");
+      void sb2.offsetWidth;
+      sb2.classList.add("flash");
       FX.wrong();
       const card = $("card");
       card.classList.remove("shake");
