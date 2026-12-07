@@ -508,3 +508,30 @@ body::before { display: none; }
   body.pcplay #play { column-gap: 40px; }
   body.pcplay .app { max-width: 1440px; }
 }
+
+/* ---- room entry sequence ---- */
+@property --r { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+.entry {
+  position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden;
+  background: radial-gradient(circle at 50% 58%, transparent var(--r), #05030f calc(var(--r) + 22%));
+  animation: eopen 5s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes eopen {
+  0% { --r: 0%; opacity: 1; }
+  38% { --r: 0%; opacity: 1; }
+  80% { --r: 90%; opacity: 1; }
+  100% { --r: 140%; opacity: 0; }
+}
+.entry .et { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; animation: etshow 5s ease both; }
+.entry .et small { color: var(--gold2); font: 20px "Suez One", serif; letter-spacing: 3px; opacity: 0.9; }
+.entry .et h1 { font: clamp(46px, 9vw, 110px) "Suez One", serif; color: #ffe2a0; margin: 6px 0 0; text-shadow: 0 0 40px rgba(255, 160, 40, 0.9), 0 4px 18px #000; }
+@keyframes etshow {
+  0%, 30% { opacity: 0; transform: scale(0.85); filter: blur(10px); }
+  45%, 72% { opacity: 1; transform: none; filter: none; }
+  90%, 100% { opacity: 0; transform: scale(1.06); }
+}
+.entry .edust i {
+  position: absolute; width: var(--sz); height: var(--sz); border-radius: 50%; background: #ffd98c; opacity: 0; box-shadow: 0 0 8px #ffb43c;
+  animation: edust 4s linear infinite;
+}
+@keyframes edust { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-120px) translateX(30px); } }

@@ -76,11 +76,44 @@ function setRoom(s) {
   let k = 0;
   (function t() { k++; sp.textContent = r[1].slice(0, k); if (k < r[1].length && sceneStep === s.step) setTimeout(t, 22); })();
 }
+let entryRun = 0;
+function enterRoom(s) {
+  const my = ++entryRun;
+  setTimeout(function wait() {
+    if (my !== entryRun) return;
+    if (!$("gate").hidden || cineOn) { setTimeout(wait, 200); return; }
+    const e = $("entry");
+    const r = ROOMS[(s.step - 1) % ROOMS.length];
+    $("entryN").textContent = "חדר " + s.step + " מתוך " + s.total_steps;
+    $("entryT").textContent = r[0];
+    $("entryS").textContent = "";
+    const dust = e.querySelector(".edust");
+    dust.innerHTML = "";
+    for (let i = 0; i < 26; i++) {
+      const d = document.createElement("i");
+      d.style.left = Math.round(Math.random() * 100) + "%";
+      d.style.top = 40 + Math.round(Math.random() * 60) + "%";
+      d.style.animationDelay = (Math.random() * 2).toFixed(2) + "s";
+      d.style.animationDuration = (3 + Math.random() * 3).toFixed(1) + "s";
+      d.style.setProperty("--sz", (2 + Math.random() * 3).toFixed(1) + "px");
+      dust.appendChild(d);
+    }
+    e.hidden = true;
+    void e.offsetWidth;
+    e.hidden = false;
+    FX.steps();
+    FX.ignite(1.9);
+    setTimeout(() => FX.creak(), 1700);
+    setTimeout(() => FX.reveal(), 2500);
+    setTimeout(() => { if (my === entryRun) e.hidden = true; }, 5000);
+  }, 700);
+}
 function setScene(s) {
   if (sceneStep !== s.step) {
     sceneStep = s.step;
     $("scenebox").innerHTML = FX.scene(FX.kindFor(s.step, s.total_steps), s.step - 1);
     setRoom(s);
+    enterRoom(s);
   }
   $("scenebox").firstChild.classList.toggle("open", !!s.solved);
 }
