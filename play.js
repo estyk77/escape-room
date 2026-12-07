@@ -329,6 +329,31 @@ function wMatch(arg) {
   paint();
 }
 
+function wVideo(arg) {
+  const [file, opts] = arg.split(";");
+  const box = $("widget");
+  box.className = "widget w-video";
+  const v = document.createElement("video");
+  v.src = "media/" + file.trim();
+  v.controls = true;
+  v.playsInline = true;
+  v.preload = "auto";
+  const list = el("div", "vopts");
+  const bs = opts.split(",").map((t, i) => {
+    const b = el("button", "vopt", t.trim());
+    b.type = "button";
+    b.onclick = () => {
+      FX.click();
+      bs.forEach((x, k) => x.classList.toggle("sel", k === i));
+      setAns(String(i + 1));
+    };
+    list.appendChild(b);
+    return b;
+  });
+  box.append(v, list);
+  setAns("");
+}
+
 function buildWidget(p) {
   const w = $("widget");
   w.textContent = "";
@@ -336,7 +361,7 @@ function buildWidget(p) {
   $("answer").placeholder = "התשובה שלכם";
   $("answer").inputMode = "text";
   setAns("");
-  const hideInput = ["סדר", "קוד", "צנצנות", "התאמה"].indexOf(p.kind) >= 0;
+  const hideInput = ["סדר", "קוד", "צנצנות", "התאמה", "וידאו"].indexOf(p.kind) >= 0;
   $("answer").hidden = hideInput;
   let text = p.text;
   if (p.kind === "סדר") {
@@ -347,6 +372,7 @@ function buildWidget(p) {
   else if (p.kind === "קוד") wDial(Math.max(1, Math.min(6, Number(p.arg) || 2)));
   else if (p.kind === "צנצנות") wJars();
   else if (p.kind === "התאמה") wMatch(p.arg);
+  else if (p.kind === "וידאו") wVideo(p.arg);
   else if (p.kind === "כד") wJugs(p.arg);
   return text;
 }
