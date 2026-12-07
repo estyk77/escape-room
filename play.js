@@ -55,6 +55,7 @@ document.addEventListener("pointermove", (e) => {
   d.style.setProperty("--x", e.clientX + "px");
   d.style.setProperty("--y", e.clientY + "px");
 });
+function roomOf(s) { return s.step >= s.total_steps ? ROOMS[ROOMS.length - 1] : ROOMS[(s.step - 1) % (ROOMS.length - 1)]; }
 const ROOMS = [
   ["תא הכלא", "אתם כלואים בתא קר במבצר היווני. המנעול מחכה למי שיסדר את מה שקרה כאן."],
   ["מסדרון התאים", "מישהו חרט כאן שם בצופן עתיק. מי חתם על הפך?"],
@@ -62,12 +63,13 @@ const ROOMS = [
   ["חדר הזיכרונות", "משהו מהמשפחה נשמר כאן. הסרט משאיר רמז."],
   ["מחסן החרמות", "עשרות פכים מוחרמים עומדים כאן, ורק אחד נושא את החותם."],
   ["גלריית התמונות", "תמונות מכל השנים. כל תמונה מחכה לשנה שלה."],
+  ["חדר הדירות", "על הקיר תלויות כתובות ישנות של בתים שבהם גרה המשפחה. מי שמכיר את הסיפור יידע כמה."],
   ["השער האחרון", "הדלת האחרונה במבצר. מעבר לה הדרך פתוחה לבית המקדש."]
 ];
 const WRONG_LINES = ["הנר מהבהב. זה לא זה!", "שמש מנענע בראש. נסו שוב", "המנעול לא זז. בדקו שוב", "חריקה מהקיר. לא נכון!", "בום! הפך מתגלגל. לא זה", "הארון רועד ולא נפתח", "אבק נופל מהתקרה. טעות!"];
 const RIGHT_LINES = ["נכון! המנעול נפתח!", "יפה! הנרות דולקים!", "בול! הדלת זזה!", "פצחתם את זה!", "וואו, חותם נשבר!"];
 function setRoom(s) {
-  const r = ROOMS[(s.step - 1) % ROOMS.length];
+  const r = roomOf(s);
   const cap = $("roomcap");
   cap.firstChild.textContent = "חדר " + s.step + " · " + r[0];
   const sp = cap.lastChild;
@@ -87,7 +89,7 @@ function enterRoom(s) {
     if (my !== entryRun) return;
     if (!$("gate").hidden || cineOn) { setTimeout(wait, 100); return; }
     const e = $("entry");
-    const r = ROOMS[(s.step - 1) % ROOMS.length];
+    const r = roomOf(s);
     $("entryN").textContent = "חדר " + s.step + " מתוך " + s.total_steps;
     $("entryT").textContent = r[0];
     $("entryS").textContent = "";
@@ -682,7 +684,7 @@ function playCine(total, done) {
 }
 function showGate(prevStep, s) {
   const c = (s.clues || []).find((x) => x.step === prevStep);
-  const nr = ROOMS[(s.step - 1) % ROOMS.length];
+  const nr = roomOf(s);
   openGate("דלת " + prevStep + " נפתחה", c && c.clue, c && c.clue ? "האות שנאספה. שמרו אותה למנעול האחרון" : "ממשיכים לחדר הבא", nr[0]);
 }
 
