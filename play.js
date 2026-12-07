@@ -181,6 +181,29 @@ function msg(text, cls, sub) {
   m.classList.add("pop");
   if (cls === "bad") spray(m, ["💥", "✖", "💨"], 7, 0.7);
 }
+function penKey() { return "escape_pen_" + gameId + "_" + (state ? state.step : 0); }
+function getPenalty() { try { return Number(localStorage.getItem(penKey())) || 0; } catch (e) { return 0; } }
+function paintPenalty() {
+  const p = getPenalty();
+  const el2 = $("pen");
+  el2.hidden = !p;
+  el2.textContent = p ? "רמזים בחדר הזה: פחות " + p : "";
+}
+function addPenalty(n) {
+  try { localStorage.setItem(penKey(), String(getPenalty() + n)); } catch (e) {}
+  paintPenalty();
+  const f = el("div", "penfly", "-" + n);
+  const r = $("score").getBoundingClientRect();
+  f.style.left = (r.left + r.width / 2) + "px";
+  f.style.top = (r.top + r.height / 2) + "px";
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1700);
+  const sc = $("score");
+  sc.classList.remove("hit");
+  void sc.offsetWidth;
+  sc.classList.add("hit");
+  FX.wrong();
+}
 function spray(host, chars, n, power) {
   const r = host.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -773,6 +796,7 @@ function render(s) {
   }
 
   setScene(s);
+  paintPenalty();
   document.documentElement.style.setProperty("--s", String(Math.min(1, ((s.solved ? s.step : s.step - 1)) / Math.max(1, s.total_steps))));
   $("lockno").textContent = "מנעול " + s.step + " מתוך " + s.total_steps;
   const pq = parseQ(s.question);
@@ -945,6 +969,7 @@ async function getHint(n) {
   FX.creak();
   FX.chime();
   flash("gold");
+  if (!free) addPenalty(cost);
   await poll();
   spray($("hint" + n + "text"), ["🕯️", "✨", "💡", "🔥"], 16, 1.1);
 }

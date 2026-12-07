@@ -711,3 +711,10 @@ body.entering #card, body.entering #roomcap { visibility: hidden; opacity: 0; }
 .modal.out .mbg { opacity: 0; transition: opacity 0.2s; }
 @keyframes mboxIn { 0% { opacity: 0; transform: scale(0.3) rotate(-8deg); } 60% { opacity: 1; transform: scale(1.06) rotate(1.5deg); } 100% { transform: none; } }
 @keyframes mboxOut { to { opacity: 0; transform: scale(0.7) translateY(30px); } }
+
+/* hint penalty */
+.pen { color: #ff8a78; font-weight: 800; font-size: 14px; animation: rise 0.4s; }
+.score b.hit { display: inline-block; color: #ff5a44; animation: scorehit 0.9s ease-out; }
+@keyframes scorehit { 0% { transform: scale(1); } 20% { transform: scale(1.7) rotate(-6deg); } 40% { transform: scale(1.3) rotate(5deg); } 100% { transform: scale(1); } }
+.penfly { position: fixed; z-index: 65; pointer-events: none; font: 64px "Suez One", serif; color: #ff4a36; text-shadow: 0 0 18px #000, 0 3px 0 #fff; direction: ltr; animation: penfly 1.6s ease-out forwards; }
+@keyframes penfly { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); } 20% { opacity: 1; transform: translate(-50%, -80%) scale(1.4); } 100% { opacity: 0; transform: translate(-50%, 40px) scale(1); } }
