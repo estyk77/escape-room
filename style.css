@@ -468,3 +468,4 @@ body::before { display: none; }
 @keyframes shk { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
 .hintbox .atb { margin-top: 8px; }
 .w-cipher .eslot { cursor: default; }
+.mph.shake { animation: shk 0.35s; border-color: #c0392b; }

@@ -285,7 +285,10 @@ function wJugs(arg) {
 }
 
 function wMatch(arg) {
-  const [imgs, years] = arg.split(";").map((x) => x.split(","));
+  const parts = arg.split(";");
+  const imgs = parts[0].split(",");
+  const years = parts[1].split(",");
+  const key = (parts[2] || "").trim();
   const box = $("widget");
   box.className = "widget w-match";
   const pick = Array(imgs.length).fill(-1);
@@ -313,6 +316,15 @@ function wMatch(arg) {
     b.type = "button";
     b.onclick = () => {
       if (sel < 0 || pick.indexOf(k) >= 0) { FX.wrong(); return; }
+      if (key && key[sel] !== String(k + 1)) {
+        FX.wrong();
+        msg("טעות. השנה הזו לא שייכת לתמונה הזו", "bad");
+        pb[sel].b.classList.remove("shake");
+        void pb[sel].b.offsetWidth;
+        pb[sel].b.classList.add("shake");
+        return;
+      }
+      msg("", "");
       FX.chime();
       pick[sel] = k;
       sel = pick.indexOf(-1);
