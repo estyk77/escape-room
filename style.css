@@ -514,7 +514,7 @@ body::before { display: none; }
 .entry {
   position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden;
   background: radial-gradient(circle at 50% 58%, transparent var(--r), #05030f calc(var(--r) + 22%));
-  animation: eopen 3.6s cubic-bezier(0.5, 0, 0.3, 1) both;
+  animation: eopen 3.8s cubic-bezier(0.5, 0, 0.3, 1) both;
 }
 @keyframes eopen {
   0% { --r: 12%; opacity: 0.9; }
@@ -522,7 +522,7 @@ body::before { display: none; }
   80% { --r: 90%; opacity: 0.6; }
   100% { --r: 140%; opacity: 0; }
 }
-.entry .et { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; animation: etshow 3.6s ease both; }
+.entry .et { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; animation: etshow 3.8s ease both; }
 .entry .et small { color: var(--gold2); font: 20px "Suez One", serif; letter-spacing: 3px; opacity: 0.9; }
 .entry .et h1 { font: clamp(46px, 9vw, 110px) "Suez One", serif; color: #ffe2a0; margin: 6px 0 0; text-shadow: 0 0 40px rgba(255, 160, 40, 0.9), 0 4px 18px #000; }
 @keyframes etshow {
@@ -576,3 +576,18 @@ body::before { display: none; }
 
 .winners { overflow: hidden; }
 #done { overflow-x: clip; }
+
+/* ---- chaotic room entry ---- */
+.entry .eflash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: eflash 3.8s linear both; mix-blend-mode: screen; }
+@keyframes eflash { 0%, 17% { opacity: 0; } 18% { opacity: 0.9; } 21% { opacity: 0; } 30% { opacity: 0; } 31% { opacity: 0.55; } 34% { opacity: 0; } 52% { opacity: 0; } 53% { opacity: 0.35; } 56%, 100% { opacity: 0; } }
+.entry .edebris i { position: absolute; width: var(--w); height: var(--h); opacity: 0; border-radius: 2px; box-shadow: 0 4px 10px rgba(0,0,0,.6); animation: edeb 1.6s ease-out forwards; }
+@keyframes edeb { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+.entry .ecloud i { position: absolute; bottom: -10%; width: 26vw; height: 26vw; border-radius: 50%; background: radial-gradient(circle, rgba(200, 180, 150, 0.55), transparent 70%); opacity: 0; animation: ecloud 2.2s ease-out forwards; }
+@keyframes ecloud { 0% { opacity: 0; transform: translateY(0) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-60vh) scale(1.8); } }
+.entry .et h1 { animation: eslam 3.8s ease both; }
+@keyframes eslam { 0%, 20% { transform: scale(3); } 28% { transform: scale(0.9); } 33%, 100% { transform: scale(1); } }
+.app.quake { animation: quake 0.9s linear; }
+@keyframes quake {
+  0%, 100% { transform: none; } 10% { transform: translate(-9px, 6px) rotate(-0.4deg); } 20% { transform: translate(8px, -7px); } 30% { transform: translate(-7px, -5px) rotate(0.3deg); }
+  45% { transform: translate(6px, 5px); } 60% { transform: translate(-4px, 3px); } 80% { transform: translate(2px, -2px); }
+}

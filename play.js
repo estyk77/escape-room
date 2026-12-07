@@ -98,14 +98,45 @@ function enterRoom(s) {
       d.style.setProperty("--sz", (2 + Math.random() * 3).toFixed(1) + "px");
       dust.appendChild(d);
     }
+    const deb = e.querySelector(".edebris");
+    deb.innerHTML = "";
+    for (let i = 0; i < 22; i++) {
+      const d = document.createElement("i");
+      const fromLeft = i % 2 === 0;
+      d.style.top = Math.round(Math.random() * 90) + "%";
+      d.style[fromLeft ? "left" : "right"] = "-8%";
+      d.style.setProperty("--w", (14 + Math.random() * 38).toFixed(0) + "px");
+      d.style.setProperty("--h", (8 + Math.random() * 26).toFixed(0) + "px");
+      d.style.setProperty("--dx", (fromLeft ? 1 : -1) * (60 + Math.random() * 50) + "vw");
+      d.style.setProperty("--dy", (Math.random() * 40 - 20).toFixed(0) + "vh");
+      d.style.setProperty("--rot", (Math.random() * 900 - 450).toFixed(0) + "deg");
+      d.style.background = ["#6a4219", "#a8742f", "#4a3322", "#c9b06a", "#3a3a42"][i % 5];
+      d.style.animationDelay = (0.55 + Math.random() * 0.7).toFixed(2) + "s";
+      deb.appendChild(d);
+    }
+    const cl = e.querySelector(".ecloud");
+    cl.innerHTML = "";
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement("i");
+      d.style.left = (i * 11 - 6) + "%";
+      d.style.animationDelay = (0.75 + (i % 4) * 0.08).toFixed(2) + "s";
+      cl.appendChild(d);
+    }
     e.hidden = true;
     void e.offsetWidth;
     e.hidden = false;
+    const app = document.querySelector(".app");
+    const shake = (ms) => { app.classList.remove("quake"); void app.offsetWidth; app.classList.add("quake"); setTimeout(() => app.classList.remove("quake"), ms); };
+    FX.rumble(1.6);
     FX.steps();
-    FX.ignite(1.9);
-    setTimeout(() => FX.creak(), 1700);
+    FX.rattle(0.4);
+    setTimeout(() => { FX.boom(); FX.crash(0.05); FX.jingle(0.2); shake(900); }, 700);
+    setTimeout(() => { FX.thunder(); }, 1200);
+    setTimeout(() => { FX.creak(); FX.rattle(0.1); }, 1500);
+    FX.ignite(2.0);
+    setTimeout(() => { FX.boom(); shake(500); }, 2000);
     setTimeout(() => FX.reveal(), 2500);
-    setTimeout(() => { if (my === entryRun) e.hidden = true; }, 5000);
+    setTimeout(() => { if (my === entryRun) e.hidden = true; }, 3900);
   }, 700);
 }
 function setScene(s) {

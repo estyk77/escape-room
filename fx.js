@@ -301,6 +301,12 @@
   function ignite(delay) { noise(0.9, 0.12, 400, 2600, delay || 0); tone(220, 0.8, "triangle", 0.03, delay || 0); }
   function reveal() { [262, 330, 392, 523].forEach(function (f, i) { tone(f, 1.6, "sine", 0.05, i * 0.12); }); noise(1.2, 0.05, 1800, 400); }
 
+  function boom(d) { tone(48, 0.9, "sine", 0.35, d || 0); tone(32, 1.1, "sine", 0.3, d || 0); noise(0.5, 0.22, 220, 40, d || 0); }
+  function rumble(dur) { noise(dur || 1.4, 0.16, 90, 50, 0); tone(40, dur || 1.4, "sawtooth", 0.05); }
+  function rattle(d) { for (var i = 0; i < 9; i++) { noise(0.05, 0.07, 2200 + Math.random() * 2500, 1500, (d || 0) + i * 0.07 + Math.random() * 0.03); tone(1500 + Math.random() * 1500, 0.06, "square", 0.015, (d || 0) + i * 0.07); } }
+  function jingle(d) { [1568, 2093, 1760, 2349, 1976].forEach(function (f, i) { tone(f, 0.25, "triangle", 0.035, (d || 0) + i * 0.06); }); }
+  function crash(d) { for (var i = 0; i < 6; i++) noise(0.12, 0.12, 3000 + Math.random() * 3000, 800, (d || 0) + i * 0.05); tone(180, 0.3, "sawtooth", 0.06, d || 0); }
+  function thunder(d) { noise(1.1, 0.2, 700, 70, d || 0); tone(55, 1.0, "sawtooth", 0.07, d || 0); }
   function creak() { tone(82, 1.1, "sawtooth", 0.04); tone(97, 0.9, "triangle", 0.04, 0.15); tone(60, 1.2, "sine", 0.08, 0.05); }
   function tick() { tone(1000, 0.04, "square", 0.02); }
 
@@ -450,6 +456,6 @@
     }
   }
 
-  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, templeNight: templeNight, hall: hall, jarArt: jarArt, JARS: JARS, ambient: ambient, guide: guide, kindFor: kindFor, click: click, wrong: wrong, creak: creak, steps: steps, ignite: ignite, reveal: reveal, tick: tick };
+  const FX = { sound: (function () { try { return localStorage.getItem("escape_sound") !== "0"; } catch (e) { return true; } })(), embers: embers, burst: burst, menorah: menorah, order: ORDER, podium: podium, tone: tone, chime: chime, gong: gong, fanfare: fanfare, scene: scene, templeNight: templeNight, hall: hall, jarArt: jarArt, JARS: JARS, ambient: ambient, guide: guide, kindFor: kindFor, click: click, wrong: wrong, creak: creak, boom: boom, rumble: rumble, rattle: rattle, jingle: jingle, crash: crash, thunder: thunder, steps: steps, ignite: ignite, reveal: reveal, tick: tick };
   window.FX = FX;
 })();
