@@ -5,3 +5,8 @@ update escape_puzzles set
  hint1 = 'רק צנצנות עם חותם באות בחשבון. מחקו קודם את כל האדומות.',
  hint2 = 'אחרי התנאים של הצבע בעמודה ובשורה נשארות רק שתי צנצנות עם חותם. בדקו את השכנים שלהן.'
 where step = 5 and theme_id = (select id from escape_themes where name = 'תעלומת פך השמן');
+
+-- תיקון הרמז השני (נשארות שלוש צנצנות ולא שתיים)
+update escape_puzzles set
+ hint2 = 'אחרי התנאים של הצבע בעמודה ובשורה נשארות שלוש צנצנות עם חותם: 3, 8 ו-9. בדקו את השכנים שלהן.'
+where step = 5 and theme_id = (select id from escape_themes where name = 'תעלומת פך השמן');

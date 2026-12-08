@@ -189,7 +189,7 @@ function paintPenalty() {
   const p = getPenalty();
   const el2 = $("pen");
   el2.hidden = !p;
-  el2.textContent = p ? "רמזים בחדר הזה: פחות " + p : "";
+  el2.textContent = p ? "ירדו בחדר הזה: פחות " + p : "";
 }
 function addPenalty(n) {
   try { localStorage.setItem(penKey(), String(getPenalty() + n)); } catch (e) {}
@@ -975,6 +975,7 @@ async function submit() {
         void an.offsetWidth;
         an.classList.add("shake");
       }
+      addPenalty(10);
       startWait(5);
       break;
     }
@@ -1103,3 +1104,15 @@ paintMute();
 document.querySelectorAll(".guide").forEach((g) => { g.innerHTML = FX.guide(); });
 FX.embers();
 if (gameId) poll(); else showJoin();
+
+// shrink the game screen on computers so it fits without scrolling
+function fitScreen() {
+  const app = document.querySelector(".app");
+  app.style.zoom = "";
+  if (window.innerWidth < 960 || $("play").hidden) return;
+  const need = app.getBoundingClientRect().bottom + window.scrollY + 4;
+  if (need > window.innerHeight) app.style.zoom = String(Math.max(0.6, window.innerHeight / need).toFixed(3));
+}
+const fitObs = new ResizeObserver(() => requestAnimationFrame(fitScreen));
+fitObs.observe($("play"));
+window.addEventListener("resize", fitScreen);
