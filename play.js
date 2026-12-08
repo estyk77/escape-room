@@ -893,9 +893,22 @@ async function poll() {
   render(data);
 }
 
+function paintWaitClock(left) {
+  const row = $("answerrow");
+  let c = $("waitclock");
+  if (left <= 0) { if (c) c.remove(); return; }
+  if (!c) {
+    c = el("div", "waitclock");
+    c.id = "waitclock";
+    c.append(el("span", "", "⏳ ממתינים אחרי טעות"), el("b", ""), el("span", "", "שניות"));
+    row.appendChild(c);
+  }
+  c.querySelector("b").textContent = String(left);
+}
 function tickWait() {
   const b = $("send");
   const left = Math.ceil((waitUntil - Date.now()) / 1000);
+  paintWaitClock(left);
   if (left > 0) {
     b.disabled = true;
     b.textContent = "המתינו " + left;

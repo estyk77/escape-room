@@ -799,3 +799,7 @@ body.entering #card, body.entering #roomcap { visibility: hidden; opacity: 0; }
 .zoomview { position: fixed; inset: 0; z-index: 9999; background: rgba(8, 6, 16, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: zoom-out; }
 .zoomview img { width: 96vw; height: 88vh; object-fit: contain; }
 .zoomview .zclose { color: #ffe2a0; font: 700 18px Assistant, sans-serif; }
+
+#answerrow { position: relative; }
+.waitclock { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 16px; background: rgba(20, 12, 4, 0.82); color: #ffe2a0; font: 700 20px Assistant, sans-serif; cursor: wait; }
+.waitclock b { width: 96px; height: 96px; border-radius: 50%; border: 6px solid #ffb43c; display: grid; place-items: center; font: 48px "Suez One", serif; }
