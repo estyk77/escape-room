@@ -475,6 +475,22 @@ function wJugs(arg) {
   $("answer").inputMode = "numeric";
 }
 
+function closeZoom() {
+  const z = document.querySelector(".zoomview");
+  if (z) z.remove();
+}
+function zoomPhoto(src, n) {
+  closeZoom();
+  const z = el("div", "zoomview");
+  const im = document.createElement("img");
+  im.src = src;
+  im.alt = "תמונה " + n;
+  z.append(im, el("span", "zclose", "תמונה " + n + " · לחצו לסגירה"));
+  z.onclick = closeZoom;
+  document.body.appendChild(z);
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeZoom(); });
+
 function wMatch(arg) {
   const parts = arg.split(";");
   const imgs = parts[0].split(",");
@@ -494,6 +510,10 @@ function wMatch(arg) {
     im.alt = "תמונה " + (i + 1);
     const tag = el("span", "mtag", "");
     b.append(el("i", "mn", String(i + 1)), im, tag);
+    const mag = el("span", "mzoom", "🔍");
+    mag.title = "הגדלת התמונה";
+    mag.onclick = (e) => { e.stopPropagation(); zoomPhoto(im.src, i + 1); };
+    b.append(mag);
     b.onclick = () => {
       FX.click();
       if (pick[i] >= 0) { pick[i] = -1; sel = i; } else sel = i;
@@ -568,6 +588,7 @@ function wVideo(arg) {
 
 function buildWidget(p) {
   const w = $("widget");
+  closeZoom();
   w.textContent = "";
   w.className = "widget";
   $("answer").placeholder = "התשובה שלכם";

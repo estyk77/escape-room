@@ -794,3 +794,8 @@ body.entering #card, body.entering #roomcap { visibility: hidden; opacity: 0; }
 @keyframes mapz { from { transform: scale(1); filter: none; } to { transform: scale(2.1); filter: brightness(0.85); } }
 .cine .ping { transform-box: fill-box; transform-origin: center; animation: pingm 1.6s ease-out infinite; }
 @keyframes pingm { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+
+.mph .mzoom { position: absolute; top: 4px; inset-inline-end: 4px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; background: rgba(43, 26, 8, 0.85); display: grid; place-items: center; font-size: 17px; cursor: zoom-in; }
+.zoomview { position: fixed; inset: 0; z-index: 9999; background: rgba(8, 6, 16, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: zoom-out; }
+.zoomview img { width: 96vw; height: 88vh; object-fit: contain; }
+.zoomview .zclose { color: #ffe2a0; font: 700 18px Assistant, sans-serif; }
