@@ -507,9 +507,12 @@ function wMatch(arg) {
     b.type = "button";
     b.onclick = () => {
       if (sel < 0 || pick.indexOf(k) >= 0) { FX.wrong(); return; }
+      if (sending || waitUntil > Date.now()) { FX.wrong(); return; }
       if (key && key[sel] !== String(k + 1)) {
-        FX.wrong();
-        msg("טעות!", "bad", "השנה הזו לא שייכת לתמונה הזו");
+        // report the miss to the server so it deducts points and starts the wait
+        setAns("0");
+        submit();
+        setAns("");
         pb[sel].b.classList.remove("shake");
         void pb[sel].b.offsetWidth;
         pb[sel].b.classList.add("shake");
