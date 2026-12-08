@@ -1026,8 +1026,15 @@ $("leavePlay").onclick = async () => {
   const ok = await ask({ icon: "🚪", title: "לצאת מהחדר?", text: "אפשר להיכנס שוב עם הקוד ושם הזוג. הזמן ממשיך לרוץ.", yes: "כן, לצאת", no: "נשארים" });
   if (ok) leave();
 };
-$("joinbtn").onclick = () => { FX.click(); join(); };
-$("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
+function welcomeTune() {
+  const notes = [392, 440, 523, 587, 659, 587, 659, 784];
+  notes.forEach((f, i) => {
+    const last = i === notes.length - 1;
+    FX.tone(f, last ? 1.4 : 0.4, "triangle", 0.12, i * 0.28);
+  });
+}
+$("joinbtn").onclick = () => { welcomeTune(); join(); };
+$("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") { welcomeTune(); join(); } });
 $("send").onclick = () => { FX.click(); submit(); };
 $("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
 $("hint1btn").onclick = () => getHint(1);
