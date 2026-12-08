@@ -1091,6 +1091,19 @@ $("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") submit()
 $("hint1btn").onclick = () => getHint(1);
 $("hint2btn").onclick = () => getHint(2);
 
+let armedStep = -1;
+function timeUpScene() {
+  closeZoom();
+  const z = el("div", "timeup");
+  z.append(el("div", "tu-ico", "🕯️💨"), el("h1", "", "הזמן אזל!"), el("p", "", "הנר כבה, צעדי המשמר מתקרבים, והדלת נטרקה"));
+  document.body.appendChild(z);
+  FX.crash(0.2);
+  FX.boom();
+  setTimeout(() => FX.thunder(), 500);
+  setTimeout(() => FX.steps(), 1300);
+  setTimeout(() => z.remove(), 4500);
+}
+
 setInterval(() => {
   if (state && state.status === "playing") {
     const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
@@ -1099,6 +1112,9 @@ setInterval(() => {
     $("ringwrap").classList.toggle("low", left <= 60);
     $("dark").classList.toggle("danger", left <= 60 && left > 0);
     if (left <= 10 && left > 0 && left !== lastTick) { lastTick = left; FX.tick(); }
+    // dramatic scene when the clock runs out on an unsolved room (only if we saw it running)
+    if (left > 0) armedStep = state.step;
+    else if (armedStep === state.step && !state.solved) { armedStep = -1; timeUpScene(); }
     const urgent = left <= 60;
     if (urgent !== ambUrgent || !ambOn) { ambUrgent = urgent; ambOn = true; FX.ambient(true, urgent); }
   }
