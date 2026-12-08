@@ -330,9 +330,13 @@ function wOrder(lines, key) {
     b.onclick = () => {
       const i = seq.indexOf(k);
       if (i >= 0) { FX.click(); seq.splice(i); msg("", ""); paint(); return; }
+      if (sending || waitUntil > Date.now()) { FX.wrong(); return; }
       if (key && key[seq.length] !== k) {
-        FX.wrong();
-        msg("טעות!", "bad", "זה לא האירוע הבא");
+        // report the miss to the server so it deducts points and starts the wait
+        const keep = $("answer").value;
+        setAns("0");
+        submit();
+        setAns(keep);
         b.classList.remove("shake");
         void b.offsetWidth;
         b.classList.add("shake");
