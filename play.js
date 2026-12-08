@@ -1033,8 +1033,17 @@ function welcomeTune() {
     FX.tone(f, last ? 1.4 : 0.4, "triangle", 0.12, i * 0.28);
   });
 }
-$("joinbtn").onclick = () => { welcomeTune(); join(); };
-$("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") { welcomeTune(); join(); } });
+// browsers block audio until the first user gesture, so play on the first click or key press
+let welcomed = false;
+function welcomeOnce() {
+  if (welcomed) return;
+  welcomed = true;
+  welcomeTune();
+}
+document.addEventListener("pointerdown", welcomeOnce, true);
+document.addEventListener("keydown", welcomeOnce, true);
+$("joinbtn").onclick = () => { join(); };
+$("teamname").addEventListener("keydown", (e) => { if (e.key === "Enter") join(); });
 $("send").onclick = () => { FX.click(); submit(); };
 $("answer").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
 $("hint1btn").onclick = () => getHint(1);
