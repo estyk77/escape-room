@@ -565,6 +565,25 @@ function wMatch(arg) {
   paint();
 }
 
+function wChoice(arg) {
+  const box = $("widget");
+  box.className = "widget w-video";
+  const list = el("div", "vopts");
+  const bs = arg.split("|").map((t, i) => {
+    const b = el("button", "vopt", t.trim());
+    b.type = "button";
+    b.onclick = () => {
+      FX.click();
+      bs.forEach((x, k) => x.classList.toggle("sel", k === i));
+      setAns(String(i + 1));
+    };
+    list.appendChild(b);
+    return b;
+  });
+  box.append(list);
+  setAns("");
+}
+
 function wVideo(arg) {
   const [file, opts] = arg.split(";");
   const box = $("widget");
@@ -598,7 +617,7 @@ function buildWidget(p) {
   $("answer").placeholder = "התשובה שלכם";
   $("answer").inputMode = "text";
   setAns("");
-  const hideInput = ["סדר", "קוד", "צנצנות", "התאמה", "וידאו"].indexOf(p.kind) >= 0;
+  const hideInput = ["סדר", "קוד", "צנצנות", "התאמה", "וידאו", "בחירה"].indexOf(p.kind) >= 0;
   $("answer").hidden = hideInput;
   let text = p.text;
   if (p.kind === "סדר") {
@@ -610,6 +629,7 @@ function buildWidget(p) {
   else if (p.kind === "צנצנות") wJars();
   else if (p.kind === "התאמה") wMatch(p.arg);
   else if (p.kind === "וידאו") wVideo(p.arg);
+  else if (p.kind === "בחירה") wChoice(p.arg);
   else if (p.kind === "כד") wJugs(p.arg);
   return text;
 }
